@@ -37,3 +37,10 @@ def test_casos():
 def test_health_docs():
     assert client.get("/health").json()["fontes"] == 4
     assert client.get("/docs").status_code == 200
+
+
+def test_parafrases_e_recusa():
+    verificar("Quem arrecada a CBS?", "respondida", "rfb-conceitos")
+    verificar("Quais são as etapas da reforma?", "respondida", "fazenda-transicao")
+    verificar("Onde a reforma fala sobre operações bancárias?", "respondida", "lc214-181")
+    verificar("Como indexar um banco de dados?", "sem_evidencia", None)

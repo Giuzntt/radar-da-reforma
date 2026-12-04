@@ -15,7 +15,8 @@ Python 3.12, num ambiente virtual:
 
     python -m pip install -r requirements-dev.txt
     python -m pytest -q
+    python avalia_busca.py
     python -m uvicorn app:app --reload
 
 Exemplo: `{"pergunta":"Onde a lei fala de serviços financeiros?"}`.
-O corpus inicial tem quatro notas verificadas e datadas, com links para Planalto, Fazenda e Receita. Não há acesso a modelo externo, credenciais, envio da pergunta a terceiros pela aplicação, rastreamento na aplicação ou dados de empregador. Swagger carrega seus arquivos de interface pela CDN externa padrão. A Vercel detecta FastAPI pela configuração da raiz.
+A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem quatro notas verificadas e datadas, com links para Planalto, Fazenda e Receita. Não há acesso a modelo externo, credenciais, envio da pergunta a terceiros pela aplicação, rastreamento na aplicação ou dados de empregador. Swagger carrega seus arquivos de interface pela CDN externa padrão. A Vercel detecta FastAPI pela configuração da raiz.
