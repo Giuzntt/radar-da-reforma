@@ -1,0 +1,48 @@
+@import "tailwindcss" source(none);
+@source "./demo.html";
+@source "./demo.js";
+@theme {
+  --color-paper:#f0f4f3;
+  --color-ink:#142a34;
+  --color-muted:#4b6068;
+  --color-line:#ccd8d9;
+  --color-tint:#e6efed;
+  --color-brand:#075e55;
+  --color-mint:#b6efd8;
+}
+@layer base {
+  [hidden] {display:none!important}
+  :focus-visible {outline:3px solid #137d72;outline-offset:3px}
+  label {@apply mb-1.5 block text-sm font-semibold text-ink;}
+  input,select {@apply min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 text-base text-ink;}
+  button {cursor:pointer}
+  button:disabled {cursor:wait;opacity:.72}
+}
+@layer components {
+  .panel {@apply min-w-0 rounded-2xl border border-line bg-white p-5 sm:p-7;}
+  .section-title {@apply text-2xl font-bold tracking-tight text-ink;}
+  .primary {@apply min-h-11 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-[#074a43];}
+  .secondary {@apply min-h-11 rounded-lg border border-brand bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-tint;}
+  .shortcut {@apply rounded-md border border-line bg-tint px-2.5 py-1.5 text-xs font-bold text-brand hover:border-brand;}
+  .tab {@apply -mb-px border-b-2 border-transparent px-2 py-3 text-sm font-semibold text-muted hover:text-brand sm:px-4;}
+  .tab[aria-pressed=true] {@apply border-brand text-brand;}
+  .step {@apply inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-brand;}
+  .feedback {@apply mt-3 text-sm text-muted empty:hidden;}
+  .source-link {@apply font-semibold text-brand underline underline-offset-2;}
+  .source-row {@apply grid gap-1 py-4 text-sm sm:grid-cols-[11rem_1fr];}
+  .source-row dt {@apply font-bold text-ink;}
+  .source-row dd {@apply leading-relaxed text-muted;}
+  .result-row {@apply flex w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-tint/60;}
+  .metric {@apply rounded-lg border-l-4 border-brand bg-tint px-4 py-3;}
+  .metric strong {@apply mt-1 block text-2xl font-bold tabular-nums tracking-tight text-ink;}
+}
+.brand-mark {display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:.65rem;background:#132c39;color:#a4e8d0;stroke:currentColor;stroke-width:1.45}
+.hero {background:#132c39;}
+.radar-art {stroke:#8abbb9;stroke-opacity:.35;pointer-events:none}
+.radar-beam {fill:#51b8a3;fill-opacity:.17;stroke:none}
+.radar-sweep {stroke:#a3e7d1;stroke-opacity:.8;stroke-width:1.7}
+.radar-dot {fill:#a3e7d1;stroke:none}
+.skip {position:absolute;left:.75rem;top:.75rem;z-index:20;transform:translateY(-160%);background:white;padding:.5rem .75rem}
+.skip:focus {transform:translateY(0)}
+@media(max-width:640px){.radar-art{opacity:.37}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

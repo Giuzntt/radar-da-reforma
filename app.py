@@ -5,20 +5,22 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse, HTMLResponse
+from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse
 from pydantic import BaseModel, Field
 
 from busca import normalizar, recuperar_hibrida
 from fundos import router as fundos_router
 from ativos import router as ativos_router
+from mercado import router as mercado_router
 
 app = FastAPI(
     title="Radar da Reforma",
-    version="0.5.0",
+    version="0.6.0",
     description="POC informativa com corpus oficial curado. Não é orientação fiscal. Não envie dados pessoais.",
 )
 app.include_router(fundos_router)
 app.include_router(ativos_router)
+app.include_router(mercado_router)
 CORPUS = tuple(json.loads(line) for line in Path(__file__).with_name("corpus.jsonl").read_text(encoding="utf-8").splitlines() if line.strip())
 class Pergunta(BaseModel):
     pergunta: str = Field(min_length=3, max_length=800)
@@ -63,4 +65,14 @@ def demo():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","versao":"0.5.0","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+    return {"status":"ok","versao":"0.6.0","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+
+
+@app.get("/assets/demo.css", include_in_schema=False)
+def demo_css():
+    return FileResponse(Path(__file__).with_name("demo.css"), media_type="text/css")
+
+
+@app.get("/assets/demo.js", include_in_schema=False)
+def demo_js():
+    return FileResponse(Path(__file__).with_name("demo.js"), media_type="text/javascript")

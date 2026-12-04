@@ -1,0 +1,6 @@
+{
+  "name": "radar-da-reforma-demo",
+  "private": true,
+  "scripts": {"build:css": "tailwindcss -i ./demo.input.css -o ./demo.css --minify"},
+  "devDependencies": {"@tailwindcss/cli": "4.1.18", "tailwindcss": "4.1.18"}
+}

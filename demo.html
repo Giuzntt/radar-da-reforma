@@ -3,88 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radar da Reforma · Fundos e tributos</title>
-<style>
-:root{color-scheme:light;--bg:#f3f6f5;--ink:#172e25;--muted:#435950;--line:#cbd7d1;--green:#175740;--card:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:28px 16px 52px}header{padding:20px 0 24px}small,.muted{color:var(--muted)}h1{font-size:clamp(30px,7vw,47px);line-height:1.08;margin:6px 0 12px}h2{margin-top:0;font-size:23px;line-height:1.2}section{margin-bottom:18px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:14px}p{margin:8px 0 14px}a{color:var(--green);text-underline-offset:3px}label{display:block;font-weight:650;margin-bottom:4px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:155px}input,select,button{border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit}input,select{width:100%;background:white;color:var(--ink)}button{background:var(--green);color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.result{display:block;text-align:left;width:100%;margin-top:8px;background:#eef5f1;color:var(--ink)}.result:focus,button:focus,input:focus,select:focus,a:focus{outline:3px solid #daa331;outline-offset:2px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.metric{background:#eef5f1;border-radius:8px;padding:12px}.metric strong{display:block;font-size:20px}ul{padding-left:20px}[hidden]{display:none!important}
-</style>
+<meta name="theme-color" content="#132c39">
+<title>Radar da Reforma | Consulta de investimentos</title>
+<link rel="stylesheet" href="/assets/demo.css">
+<script src="/assets/demo.js" defer></script>
 </head>
-<body><main>
-<header><small>POC · DADOS PÚBLICOS · SEM LOGIN</small><h1>Radar da Reforma</h1><p>Encontre um fundo e veja, separadamente, os custos do ativo, o IR da venda e o que a reforma do consumo pode afetar.</p><a href="/docs">Documentação da API</a></header>
-<section>
-<h2>1. Encontre um fundo</h2>
-<form id="busca"><div class="row"><div class="field"><label for="nome">Nome ou ticker</label><input id="nome" required maxlength="80" minlength="2" value="MXRF11" autocomplete="off"></div>
-<div class="field"><label for="tipo">Tipo</label><select id="tipo"><option value="">Todos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div><button>Buscar</button></div></form>
-<p id="estadoBusca" class="muted" role="status"></p><div id="lista"></div>
-</section>
-<section id="perfil" hidden><h2 id="nomeAtivo"></h2><div id="infoAtivo"></div><ul id="fontesAtivo"></ul></section>
-<section id="simulador" hidden>
-<h2>2. Simule uma venda de MXRF11 em bolsa</h2>
-<p class="muted">Exemplo para pessoa física residente no Brasil. Use números fictícios; o cálculo não apura a DARF.</p>
-<form id="sim"><div class="row">
-<div class="field"><label for="venda">Venda bruta (R$)</label><input id="venda" type="number" min="0.01" step="0.01" required value="11000"></div>
-<div class="field"><label for="custo">Custo das cotas vendidas (R$)</label><input id="custo" type="number" min="0" step="0.01" required value="10000"></div>
-<div class="field"><label for="despesas">Despesas de venda (R$)</label><input id="despesas" type="number" min="0" step="0.01" required value="0"></div>
-<button>Simular venda</button></div></form>
-<p id="estadoSim" role="status"></p><div id="valores" class="metrics"></div>
-<div id="detalhes" hidden><p><strong>IBS/CBS:</strong> não calculado neste cenário. A calculadora da Receita é para operações do regime regular, não para o IR de uma venda de cotas.</p><p class="muted">Não considera IR retido, compensação de prejuízos ou outras operações do mês. Vender em bolsa não é resgatar do fundo. A taxa de administração não é descontada novamente da venda.</p><a id="fonteIr" href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/renda-variavel/fundos-de-investimento-no-brasil">Fonte do IR: Receita Federal</a></div>
-</section>
-<p class="muted">Consulta documental e simulação educativa. Não há cotação em tempo real nem recomendação de investimento.</p>
+<body class="min-h-screen bg-paper text-ink antialiased">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="border-b border-line bg-white">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+    <a href="/demo" class="flex items-center gap-3 font-bold no-underline">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" fill="none"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="4.5"/><path d="M14 14 22 6"/><circle cx="20.5" cy="7.5" r="1.3" fill="currentColor"/></svg></span>
+      <span>Radar da Reforma</span>
+    </a>
+    <a class="text-sm font-semibold text-brand hover:underline" href="/docs">Documentação da API</a>
+  </div>
+</header>
+<main id="conteudo" class="mx-auto w-full max-w-7xl px-4 pt-6 pb-12 sm:px-8 sm:pt-9">
+  <section aria-labelledby="titulo" class="hero relative isolate overflow-hidden rounded-2xl px-5 py-8 text-white sm:px-10 sm:py-10">
+    <div class="relative z-10 max-w-2xl">
+      <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-white"><span class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true"></span> Consulta com dados públicos</p>
+      <h1 id="titulo" class="max-w-xl text-4xl leading-[1.04] font-bold tracking-tight sm:text-5xl lg:text-6xl">Investimentos, da fonte à simulação.</h1>
+      <p class="mt-4 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg">Consulte fundos e títulos públicos e entenda o que é taxa do ativo, IR da venda ou regra da reforma tributária.</p>
+    </div>
+    <svg aria-hidden="true" class="radar-art absolute -right-12 -bottom-28 w-100 sm:right-0 sm:w-120" viewBox="0 0 540 440" fill="none">
+      <circle cx="330" cy="230" r="174"/><circle cx="330" cy="230" r="133"/><circle cx="330" cy="230" r="92"/><circle cx="330" cy="230" r="48"/>
+      <path d="M330 56v348M156 230h348M207 107l246 246M207 353l246-246"/>
+      <path class="radar-beam" d="M330 230V56a174 174 0 0 1 132 61z"/><path class="radar-sweep" d="M330 230 462 117"/>
+      <circle class="radar-dot" cx="420" cy="153" r="5"/><circle class="radar-dot" cx="297" cy="292" r="4"/><circle class="radar-dot" cx="446" cy="282" r="3"/>
+    </svg>
+  </section>
+  <nav class="mt-7 flex flex-wrap gap-1 border-b border-line" aria-label="Áreas da consulta">
+    <button type="button" class="tab" data-page="fundos" aria-controls="painelFundos" aria-pressed="true">Fundos</button>
+    <button type="button" class="tab" data-page="tesouro" aria-controls="painelTesouro" aria-pressed="false">Tesouro Direto</button>
+    <button type="button" class="tab" data-page="fontes" aria-controls="painelFontes" aria-pressed="false">Fontes e cobertura</button>
+  </nav>
+
+  <div id="painelFundos" class="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+    <section class="panel" aria-labelledby="buscaTitulo">
+      <div class="mb-5"><h2 id="buscaTitulo" class="section-title">Encontre um fundo</h2>
+        <p class="mt-1 text-sm text-muted">Busque na CVM pelo nome ou pelo ticker disponível no catálogo.</p></div>
+      <form id="busca" class="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_120px_auto]">
+        <div><label for="nome">Nome ou ticker</label><input id="nome" placeholder="Ex.: Maxi Renda" required maxlength="80" minlength="2" value="MXRF11" autocomplete="off"></div>
+        <div><label for="tipo">Tipo de fundo</label><select id="tipo"><option value="">Todos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div>
+        <button class="primary" type="submit">Buscar</button>
+      </form>
+      <div class="mt-4 flex flex-wrap items-center gap-2"><span class="text-sm text-muted">Teste com:</span><button id="exemploMxrf" class="shortcut" type="button">MXRF11</button></div>
+      <p id="estadoBusca" class="feedback" role="status" aria-live="polite"></p>
+      <div id="lista" class="divide-y divide-line" aria-label="Resultados da busca"></div>
+    </section>
+    <aside id="guiaFundos" class="rounded-2xl border border-line bg-tint px-5 py-6 sm:p-7" aria-labelledby="guiaTitulo">
+      <span class="inline-block rounded-md bg-brand px-2.5 py-1 text-xs font-bold text-white">Como usar</span>
+      <h2 id="guiaTitulo" class="mt-3 text-xl font-bold tracking-tight">Do fundo ao custo da venda</h2>
+      <ol class="mt-4 space-y-3 text-sm text-muted">
+        <li class="flex gap-3"><span class="step">1</span><span>Busque e selecione um fundo no cadastro público.</span></li>
+        <li class="flex gap-3"><span class="step">2</span><span>Confira as taxas verificadas e os limites da análise de IBS/CBS.</span></li>
+        <li class="flex gap-3"><span class="step">3</span><span>No MXRF11, use valores fictícios para estimar o IR de uma venda em bolsa.</span></li>
+      </ol>
+    </aside>
+    <section id="perfil" class="panel" hidden aria-labelledby="nomeAtivo"><h2 id="nomeAtivo" class="section-title"></h2><div id="infoAtivo" class="mt-4 space-y-3"></div><ul id="fontesAtivo" class="mt-4 space-y-1 text-sm"></ul></section>
+    <section id="simulador" class="panel lg:col-span-2" hidden aria-labelledby="simTitulo">
+      <h2 id="simTitulo" class="section-title">Simule uma venda em bolsa</h2>
+      <p class="mt-1 mb-5 text-sm text-muted">Exemplo educativo de MXRF11 para pessoa física residente no Brasil. Não é uma apuração da DARF.</p>
+      <form id="sim" class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+        <div><label for="venda">Venda bruta (R$)</label><input id="venda" type="number" min="0.01" step="0.01" required value="11000"></div>
+        <div><label for="custo">Custo das cotas vendidas (R$)</label><input id="custo" type="number" min="0" step="0.01" required value="10000"></div>
+        <div><label for="despesas">Despesas de venda (R$)</label><input id="despesas" type="number" min="0" step="0.01" required value="0"></div>
+        <button class="primary" type="submit">Simular venda</button>
+      </form>
+      <p id="estadoSim" class="feedback" role="status"></p><div id="valores" class="grid gap-3 sm:grid-cols-3"></div>
+      <div id="detalhes" class="mt-5 border-t border-line pt-4 text-sm text-muted" hidden><p><strong class="text-ink">IBS/CBS:</strong> não calculado. A calculadora da Receita trata de operações do regime regular, não do IR da venda de cotas.</p><p class="mt-2">O cálculo não considera IR retido, compensação de prejuízos ou outras operações do mês. Venda em bolsa não é resgate, e a taxa do fundo não é descontada novamente.</p><a class="source-link mt-3 inline-block" href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/renda-variavel/fundos-de-investimento-no-brasil">Receita Federal: IR sobre fundos</a></div>
+    </section>
+  </div>
+
+  <section id="painelTesouro" class="panel mt-6" hidden aria-labelledby="tesouroTitulo">
+    <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 id="tesouroTitulo" class="section-title">Títulos do Tesouro Direto</h2><p class="mt-1 max-w-xl text-sm text-muted">Taxas e preços unitários de compra do último dia publicado pelo Tesouro Nacional. Não são cotações em tempo real.</p></div><button id="atualizarTesouro" class="secondary" type="button">Consultar novamente</button></div>
+    <p id="estadoTesouro" class="feedback" role="status" aria-live="polite"></p>
+    <div id="tabelaArea" class="overflow-x-auto" hidden>
+      <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
+        <caption id="legendaTesouro" class="sr-only">Títulos publicados pelo Tesouro Nacional</caption>
+        <thead class="border-b border-line bg-tint"><tr><th scope="col" class="p-3">Título</th><th scope="col" class="p-3">Vencimento</th><th scope="col" class="p-3 text-right">Taxa de compra</th><th scope="col" class="p-3 text-right">Preço unitário</th></tr></thead><tbody id="linhasTesouro"></tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-muted">Nos papéis indexados, a taxa exibida não representa o retorno total. Valores não incluem custos ou tributos.</p>
+    <a class="source-link mt-4 inline-block" href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">Ver base no Tesouro Transparente</a>
+  </section>
+
+  <section id="painelFontes" class="panel mt-6" hidden aria-labelledby="fontesTitulo">
+    <h2 id="fontesTitulo" class="section-title">O que cada fonte cobre</h2>
+    <p class="mt-2 mb-5 max-w-2xl text-sm text-muted">Cadastro, documentos e negociação são coisas diferentes. Cada consulta usa a fonte adequada ao tipo de dado.</p>
+    <dl class="divide-y divide-line">
+      <div class="source-row"><dt>Fundos e FIIs</dt><dd>Cadastro, CNPJ e classes pela CVM. A comissão também publica informes e composição de carteiras de fundos, em bases separadas. <a class="source-link" href="https://dados.cvm.gov.br/dataset/fi-cad">Cadastro da CVM</a> · <a class="source-link" href="https://dados.cvm.gov.br/dataset/fi-doc-cda">Composição de carteiras</a> · <a class="source-link" href="https://dados.cvm.gov.br/dataset/fii-doc-inf_mensal">Informes mensais de FIIs</a></dd></div>
+      <div class="source-row"><dt>Títulos públicos</dt><dd>Taxas e preços reportados pelo Tesouro Nacional, com data-base. <a class="source-link" href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">Tesouro Transparente</a></dd></div>
+      <div class="source-row"><dt>Carteiras administradas</dt><dd>A CVM oferece o cadastro de administradores. Isso não inclui a carteira de cada cliente. <a class="source-link" href="https://dados.cvm.gov.br/dataset/adm_cart-cad">Cadastro de administradores</a></dd></div>
+      <div class="source-row"><dt>Negociação na B3</dt><dd>O Radar não coleta automaticamente o Hub: a B3 destina a página à consulta informativa e veda a coleta automatizada. <a class="source-link" href="https://www.b3.com.br/pt_br/dados/hub-de-dados-publicos/">Consultar no site da B3</a></dd></div>
+    </dl>
+    <div class="mt-6 border-t border-line pt-5">
+      <h3 class="text-lg font-bold">Consulte um administrador de carteiras</h3>
+      <p class="mt-1 mb-4 text-sm text-muted">Busca pessoas jurídicas no cadastro público da CVM. Não mostra a carteira de cada investidor.</p>
+      <form id="buscaGestor" class="grid max-w-xl items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]"><div><label for="nomeGestor">Nome da instituição</label><input id="nomeGestor" placeholder="Ex.: XP Vista" required minlength="3" maxlength="80"></div><button class="primary" type="submit">Consultar cadastro</button></form>
+      <p id="estadoGestor" class="feedback" role="status"></p><ul id="gestores" class="divide-y divide-line" aria-label="Administradores encontrados"></ul>
+    </div>
+  </section>
+  <footer class="mt-8 border-t border-line pt-5 text-xs leading-relaxed text-muted">Prova de conceito. Não é recomendação de investimento nem orientação fiscal. Não envie dados pessoais.</footer>
 </main>
-<script>
-'use strict';
-const el=id=>document.getElementById(id);
-const fmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
-let selecionado='', buscaId=0, perfilId=0, simId=0;
-function texto(parent,tag,value){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
-function fonte(parent,label,url){
-  const allowed=['fnet.bmfbovespa.com.br','www.xpasset.com.br','www.planalto.gov.br','dados.cvm.gov.br'];
-  try{const u=new URL(url);if(u.protocol!=='https:'||!allowed.includes(u.hostname))return;const li=document.createElement('li');const a=texto(li,'a',label);a.href=u.href;parent.append(li)}catch{}
-}
-async function api(path,options){const r=await fetch(path,options);const b=await r.json();if(!r.ok)throw Error(typeof b.detail==='string'?b.detail:'Não foi possível consultar. Confira os campos.');return b}
-function limpar(){selecionado='';perfilId++;simId++;el('perfil').hidden=true;el('simulador').hidden=true;el('detalhes').hidden=true;el('valores').replaceChildren();el('estadoSim').textContent='';}
-el('busca').addEventListener('submit',async event=>{
- event.preventDefault();limpar();const id=++buscaId;el('lista').replaceChildren();el('estadoBusca').textContent='Consultando o cadastro da CVM…';
- try{
-  const q=new URLSearchParams({nome:el('nome').value.trim(),limite:'12'});
-  if(el('tipo').value)q.set('tipo',el('tipo').value);
-  const b=await api('/fundos/busca?'+q);if(id!==buscaId)return;
-  el('estadoBusca').textContent=b.total?('Exibindo '+b.resultados.length+' de '+b.total+(b.cache_desatualizado?' · snapshot em cache':'')):'Nenhum fundo encontrado.';
-  for(const r of b.resultados){
-   const button=texto(el('lista'),'button',[r.ticker_verificado,r.nome,r.tipo_cvm,r.cnpj,r.situacao].filter(Boolean).join(' · '));
-   button.type='button';button.className='result';button.addEventListener('click',()=>abrir(r))
-  }
- }catch(error){if(id===buscaId)el('estadoBusca').textContent=error.message}
-});
-async function abrir(r){
- limpar();const id=perfilId;el('estadoBusca').textContent='Consultando o fundo selecionado…';
- try{
-  const b=await api(r.ticker_verificado?'/ativos/'+encodeURIComponent(r.ticker_verificado):'/fundos/'+encodeURIComponent(r.cnpj)+'/reforma');
-  if(id!==perfilId)return;
-  selecionado=r.ticker_verificado||'';el('nomeAtivo').textContent=[r.ticker_verificado,r.nome].filter(Boolean).join(' · ');
-  const panel=el('infoAtivo');panel.replaceChildren();el('fontesAtivo').replaceChildren();
-  texto(panel,'p','CNPJ '+r.cnpj+' · '+r.tipo_cvm+' · '+r.situacao);
-  if(b.taxas){texto(panel,'p','Taxa de administração divulgada: 0,90% a.a. ('+b.taxas.administracao.referencia+'). Despesa do fundo.');texto(panel,'p','Taxa de resgate: não se aplica a este cenário de venda em bolsa. Despesas de negociação dependem da operação.');fonte(el('fontesAtivo'),'Relatório do fundo (taxa de administração)',b.taxas.administracao.fonte)}
-  else texto(panel,'p','Taxas do fundo ainda não verificadas nesta POC. Consulte o regulamento e os informes do produto.');
-  texto(panel,'p',b.reforma.fundo.resumo);
-  texto(panel,'p',b.reforma.prestador.resumo);
-  fonte(el('fontesAtivo'),'Ficha cadastral: base oficial da CVM',b.cadastro.fonte);
-  fonte(el('fontesAtivo'),'LC 214: enquadramento do fundo',b.reforma.fundo.fonte);
-  el('perfil').hidden=false;el('simulador').hidden=selecionado!=='MXRF11';
-  el('estadoBusca').textContent='Fundo selecionado.';el('nomeAtivo').tabIndex=-1;el('nomeAtivo').focus()
- }catch(error){if(id===perfilId)el('estadoBusca').textContent=error.message}
-}
-el('sim').addEventListener('submit',async event=>{
- event.preventDefault();const id=++simId;el('estadoSim').textContent='Calculando o exemplo…';el('valores').replaceChildren();el('detalhes').hidden=true;
- try{
-  const b=await api('/simulacoes/venda-fii',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:selecionado,valor_bruto_venda:el('venda').value,custo_total_aquisicao:el('custo').value,despesas_venda:el('despesas').value})});
-  if(id!==simId)return;
-  el('estadoSim').textContent='Resultado da venda isolada estimada';const v=b.valores_brl;
-  for(const [k,label] of [['ganho_ou_perda','Ganho ou perda'],['ir_bruto_estimado','IR bruto estimado'],['recebimento_estimado_apos_despesas_e_ir_bruto','Recebimento estimado']]){
-   const card=texto(el('valores'),'div',label);card.className='metric';texto(card,'strong',fmt.format(Number(v[k])))
-  }
-  el('detalhes').hidden=false
- }catch(error){if(id===simId)el('estadoSim').textContent=error.message}
-});
-</script>
-</body></html>
+</body>
+</html>

@@ -6,6 +6,9 @@ POC de consulta à reforma tributária do consumo (IBS/CBS), com foco em serviç
 - `GET /fundos/{cnpj}/reforma`: cadastro CVM + leitura documental da reforma. [Escopo e fontes](docs/fundos.md).
 - `GET /demo`: busca por nome, seleção e simulação de venda do MXRF11.
 - `GET /docs`: Swagger; inclui `GET /fundos/busca`, `GET /ativos/{ticker}` e `POST /simulacoes/venda-fii`.
+- `GET /tesouro/titulos`: recorte datado do Tesouro Transparente.
+- `GET /carteiras/administradores`: cadastro público de administradores PJ pela CVM.
+- [Fontes de mercado e limites](docs/fontes-de-mercado.md).
 - [Fontes, taxas, limites da simulação e contexto da reforma](docs/simulador.md).
 - `GET /health`: versão e tamanho do corpus.
 - [Estratégia RAG, contexto e avaliações](docs/estrategia-rag.md).
@@ -23,3 +26,12 @@ Python 3.12, num ambiente virtual:
 
 Exemplo: `{"pergunta":"Onde a lei fala de serviços financeiros?"}`.
 A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem quatro notas verificadas e datadas, com links para Planalto, Fazenda e Receita. Não há modelo externo, credenciais ou dados internos de empregador. A consulta de fundos busca o arquivo público da CVM, sem enviar o CNPJ consultado à CVM. Swagger carrega seus arquivos de interface pela CDN externa padrão. A Vercel detecta FastAPI pela configuração da raiz.
+
+## Interface
+
+A demo pública usa Tailwind CSS compilado localmente (sem CDN). Para reconstruir o CSS após editar HTML/JS:
+
+    npm ci
+    npm run build:css
+
+O CSS compilado `demo.css` é versionado para servir o front sem exigir Node no ambiente da API.

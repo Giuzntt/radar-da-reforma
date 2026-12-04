@@ -1,0 +1,355 @@
+{
+  "data_base": "2026-12-03",
+  "titulos": [
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2030-12-15",
+      "taxa_compra_aa": "7.09",
+      "preco_compra_brl": "3414.49"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2031-12-15",
+      "taxa_compra_aa": "7.21",
+      "preco_compra_brl": "4025.42"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2032-12-15",
+      "taxa_compra_aa": "7.36",
+      "preco_compra_brl": "3738.40"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2033-12-15",
+      "taxa_compra_aa": "7.41",
+      "preco_compra_brl": "3476.49"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2034-12-15",
+      "taxa_compra_aa": "7.43",
+      "preco_compra_brl": "3234.22"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2035-12-15",
+      "taxa_compra_aa": "7.43",
+      "preco_compra_brl": "3011.44"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2036-12-15",
+      "taxa_compra_aa": "7.40",
+      "preco_compra_brl": "2809.99"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2037-12-15",
+      "taxa_compra_aa": "7.36",
+      "preco_compra_brl": "2625.71"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2038-12-15",
+      "taxa_compra_aa": "7.31",
+      "preco_compra_brl": "2457.90"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2039-12-15",
+      "taxa_compra_aa": "7.25",
+      "preco_compra_brl": "2305.13"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2040-12-15",
+      "taxa_compra_aa": "7.20",
+      "preco_compra_brl": "2161.49"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2041-12-15",
+      "taxa_compra_aa": "7.16",
+      "preco_compra_brl": "2026.28"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2042-12-15",
+      "taxa_compra_aa": "7.13",
+      "preco_compra_brl": "1898.60"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2043-12-15",
+      "taxa_compra_aa": "7.11",
+      "preco_compra_brl": "1777.42"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2044-12-15",
+      "taxa_compra_aa": "7.10",
+      "preco_compra_brl": "1662.34"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2045-12-15",
+      "taxa_compra_aa": "7.10",
+      "preco_compra_brl": "1552.75"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2046-12-15",
+      "taxa_compra_aa": "7.10",
+      "preco_compra_brl": "1450.47"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2047-12-15",
+      "taxa_compra_aa": "7.09",
+      "preco_compra_brl": "1357.36"
+    },
+    {
+      "titulo": "Tesouro Educa+",
+      "vencimento": "2048-12-15",
+      "taxa_compra_aa": "7.09",
+      "preco_compra_brl": "1268.18"
+    },
+    {
+      "titulo": "Tesouro IGPM+ com Juros Semestrais",
+      "vencimento": "2031-01-01",
+      "taxa_compra_aa": "7.59",
+      "preco_compra_brl": "8210.69"
+    },
+    {
+      "titulo": "Tesouro IPCA+",
+      "vencimento": "2029-05-15",
+      "taxa_compra_aa": "7.26",
+      "preco_compra_brl": "4038.00"
+    },
+    {
+      "titulo": "Tesouro IPCA+",
+      "vencimento": "2032-08-15",
+      "taxa_compra_aa": "7.46",
+      "preco_compra_brl": "3182.61"
+    },
+    {
+      "titulo": "Tesouro IPCA+",
+      "vencimento": "2035-05-15",
+      "taxa_compra_aa": "7.42",
+      "preco_compra_brl": "2624.69"
+    },
+    {
+      "titulo": "Tesouro IPCA+",
+      "vencimento": "2040-08-15",
+      "taxa_compra_aa": "7.11",
+      "preco_compra_brl": "1877.02"
+    },
+    {
+      "titulo": "Tesouro IPCA+",
+      "vencimento": "2045-05-15",
+      "taxa_compra_aa": "7.09",
+      "preco_compra_brl": "1362.84"
+    },
+    {
+      "titulo": "Tesouro IPCA+",
+      "vencimento": "2050-08-15",
+      "taxa_compra_aa": "7.10",
+      "preco_compra_brl": "951.15"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2030-08-15",
+      "taxa_compra_aa": "7.37",
+      "preco_compra_brl": "4675.87"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2032-08-15",
+      "taxa_compra_aa": "7.43",
+      "preco_compra_brl": "4574.11"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2035-05-15",
+      "taxa_compra_aa": "7.40",
+      "preco_compra_brl": "4409.54"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2037-05-15",
+      "taxa_compra_aa": "7.27",
+      "preco_compra_brl": "4387.10"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2040-08-15",
+      "taxa_compra_aa": "7.17",
+      "preco_compra_brl": "4413.72"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2045-05-15",
+      "taxa_compra_aa": "7.15",
+      "preco_compra_brl": "4272.92"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2050-08-15",
+      "taxa_compra_aa": "7.15",
+      "preco_compra_brl": "4279.96"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2055-05-15",
+      "taxa_compra_aa": "7.14",
+      "preco_compra_brl": "4175.41"
+    },
+    {
+      "titulo": "Tesouro IPCA+ com Juros Semestrais",
+      "vencimento": "2060-08-15",
+      "taxa_compra_aa": "7.16",
+      "preco_compra_brl": "4202.85"
+    },
+    {
+      "titulo": "Tesouro Prefixado",
+      "vencimento": "2027-01-01",
+      "taxa_compra_aa": "13.54",
+      "preco_compra_brl": "990.47"
+    },
+    {
+      "titulo": "Tesouro Prefixado",
+      "vencimento": "2028-01-01",
+      "taxa_compra_aa": "13.58",
+      "preco_compra_brl": "872.46"
+    },
+    {
+      "titulo": "Tesouro Prefixado",
+      "vencimento": "2029-01-01",
+      "taxa_compra_aa": "13.75",
+      "preco_compra_brl": "767.34"
+    },
+    {
+      "titulo": "Tesouro Prefixado",
+      "vencimento": "2031-01-01",
+      "taxa_compra_aa": "14.08",
+      "preco_compra_brl": "587.03"
+    },
+    {
+      "titulo": "Tesouro Prefixado",
+      "vencimento": "2032-01-01",
+      "taxa_compra_aa": "14.18",
+      "preco_compra_brl": "512.31"
+    },
+    {
+      "titulo": "Tesouro Prefixado com Juros Semestrais",
+      "vencimento": "2027-01-01",
+      "taxa_compra_aa": "13.58",
+      "preco_compra_brl": "1038.78"
+    },
+    {
+      "titulo": "Tesouro Prefixado com Juros Semestrais",
+      "vencimento": "2029-01-01",
+      "taxa_compra_aa": "13.63",
+      "preco_compra_brl": "982.83"
+    },
+    {
+      "titulo": "Tesouro Prefixado com Juros Semestrais",
+      "vencimento": "2031-01-01",
+      "taxa_compra_aa": "14.05",
+      "preco_compra_brl": "927.69"
+    },
+    {
+      "titulo": "Tesouro Prefixado com Juros Semestrais",
+      "vencimento": "2033-01-01",
+      "taxa_compra_aa": "14.24",
+      "preco_compra_brl": "883.09"
+    },
+    {
+      "titulo": "Tesouro Prefixado com Juros Semestrais",
+      "vencimento": "2035-01-01",
+      "taxa_compra_aa": "14.31",
+      "preco_compra_brl": "850.99"
+    },
+    {
+      "titulo": "Tesouro Prefixado com Juros Semestrais",
+      "vencimento": "2037-01-01",
+      "taxa_compra_aa": "14.27",
+      "preco_compra_brl": "829.43"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2049-12-15",
+      "taxa_compra_aa": "7.20",
+      "preco_compra_brl": "2096.81"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2054-12-15",
+      "taxa_compra_aa": "7.14",
+      "preco_compra_brl": "1497.36"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2059-12-15",
+      "taxa_compra_aa": "7.10",
+      "preco_compra_brl": "1071.05"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2064-12-15",
+      "taxa_compra_aa": "7.11",
+      "preco_compra_brl": "759.95"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2069-12-15",
+      "taxa_compra_aa": "7.12",
+      "preco_compra_brl": "538.64"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2074-12-15",
+      "taxa_compra_aa": "7.13",
+      "preco_compra_brl": "381.41"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2079-12-15",
+      "taxa_compra_aa": "7.15",
+      "preco_compra_brl": "268.79"
+    },
+    {
+      "titulo": "Tesouro Renda+ Aposentadoria Extra",
+      "vencimento": "2084-12-15",
+      "taxa_compra_aa": "7.15",
+      "preco_compra_brl": "190.70"
+    },
+    {
+      "titulo": "Tesouro Selic",
+      "vencimento": "2027-03-01",
+      "taxa_compra_aa": "0.07",
+      "preco_compra_brl": "20435.39"
+    },
+    {
+      "titulo": "Tesouro Selic",
+      "vencimento": "2028-03-01",
+      "taxa_compra_aa": "0.05",
+      "preco_compra_brl": "20425.50"
+    },
+    {
+      "titulo": "Tesouro Selic",
+      "vencimento": "2029-03-01",
+      "taxa_compra_aa": "0.06",
+      "preco_compra_brl": "20409.10"
+    },
+    {
+      "titulo": "Tesouro Selic",
+      "vencimento": "2031-03-01",
+      "taxa_compra_aa": "0.12",
+      "preco_compra_brl": "20335.40"
+    }
+  ],
+  "coletado_em": "2026-12-04T23:29:10.453322+00:00",
+  "licenca": "ODbL"
+}
