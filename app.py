@@ -9,12 +9,14 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from busca import normalizar, recuperar_hibrida
+from fundos import router as fundos_router
 
 app = FastAPI(
     title="Radar da Reforma",
-    version="0.3.0",
+    version="0.4.0",
     description="POC informativa com corpus oficial curado. Não é orientação fiscal. Não envie dados pessoais.",
 )
+app.include_router(fundos_router)
 CORPUS = tuple(json.loads(line) for line in Path(__file__).with_name("corpus.jsonl").read_text(encoding="utf-8").splitlines() if line.strip())
 class Pergunta(BaseModel):
     pergunta: str = Field(min_length=3, max_length=800)
@@ -54,4 +56,4 @@ def inicio():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","versao":"0.3.0","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+    return {"status":"ok","versao":"0.4.0","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
