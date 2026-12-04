@@ -31,12 +31,12 @@ A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem q
 
 ## Interface
 
-A demo pública usa Tailwind CSS compilado localmente (sem CDN). Para reconstruir o CSS após editar HTML/JS:
+A demo pública usa Tailwind CSS compilado localmente (sem CDN). O banner usa React, Lottie e Motion; fundos e projeções usam ApexCharts com fallback legível. As animações respeitam a preferência de movimento reduzido. Para reconstruir os assets:
 
     npm ci
-    npm run build:css
+    npm run build
 
-O CSS compilado `demo.css` é versionado para servir o front sem exigir Node no ambiente da API.
+O CSS compilado `demo.css` é versionado. O bundle `enhancements.js` é gerado pelo build; a versão publicada empacota o bundle em gzip, sem exigir Node em runtime. O ApexCharts está fixado na [versão 3.54.1 (MIT)](https://github.com/apexcharts/apexcharts.js/blob/v3.54.1/LICENSE). Os dados não incluem cotação intradiária.
 
 ## Busca rápida e educação financeira
 

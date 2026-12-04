@@ -111,9 +111,11 @@ def historico(cnpj:str, ano:int | None = Query(default=None,ge=2024,le=2100)):
     fundos, coleta, modo, desatualizado = dados_ano(ano)
     lista = fundos.get(identificador,[])
     pontos = [{"data":p["data"],"valor":p["valor"]} for p in lista]
+    patrimonio = [{"data":p["data"],"valor":p["patrimonio_liquido"]} for p in lista if p.get("patrimonio_liquido") is not None]
+    cotistas = [{"data":p["data"],"valor":p["cotistas"]} for p in lista if p.get("cotistas") is not None]
     ultimo = lista[-1] if lista else None
     return {
-        "disponivel":bool(pontos),"cnpj":identificador,"serie":pontos,"metrica":"Valor patrimonial por cota",
+        "disponivel":bool(pontos),"cnpj":identificador,"serie":pontos,"serie_patrimonio":patrimonio,"serie_cotistas":cotistas,"metrica":"Valor patrimonial por cota",
         "unidade":"BRL","frequencia":"mensal","ultimo_dado":ultimo["data"] if ultimo else None,
         "ultimo_informe":{k:ultimo[k] for k in ("patrimonio_liquido","cotistas","versao")} if ultimo else None,
         "fonte":CVM,"fonte_arquivo":f"{RAIZ}inf_mensal_fii_{ano}.zip",

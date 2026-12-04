@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from busca import normalizar
-from fundos import consultar, obter_snapshot, CALCULADORA
+from fundos import consultar, obter_snapshot, normalizar_cnpj, CALCULADORA
 
 router = APIRouter(tags=["Ativos e simulações"])
 RELATORIO_MXRF = "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1399950#page=2"
@@ -27,6 +27,7 @@ def buscar_fundos(
     nome: str = Query(min_length=2, max_length=80),
     tipo: Literal["FII", "FIAGRO", "FIDC", "FIF", "FIP"] | None = None,
     limite: int = Query(default=12, ge=1, le=30),
+    somente_ativos: bool = False,
 ):
     """Busca por denominação social CVM ou ticker curado; não escolhe pelo investidor."""
     consulta = " ".join(normalizar(nome).split())
@@ -34,19 +35,26 @@ def buscar_fundos(
     if not tokens:
         raise HTTPException(422, "Informe um nome ou ticker válido.")
     ticker = PERFIL.get(consulta.upper())
+    cnpj_exato = normalizar_cnpj(nome.strip())
     (indice, coleta, _), desatualizado = obter_snapshot()
     encontrados = []
-    itens = [(ticker["cnpj"], indice.get(ticker["cnpj"], []))] if ticker else indice.items()
+    alvo = ticker["cnpj"] if ticker else cnpj_exato
+    itens = [(alvo, indice.get(alvo, []))] if alvo else indice.items()
     for cnpj, registros in itens:
         correspondencias = []
         for r in registros:
+            ativa = r["situacao"] == "Em Funcionamento Normal"
+            if somente_ativos and not ativa:
+                continue
             if tipo and not re.search(rf"\b{tipo}\b", r["tipo_cvm"], re.I):
                 continue
             n = normalizar(r["nome"])
-            if not ticker and not tokens.issubset(set(re.findall(r"[a-z0-9]+", n))):
+            palavras = set(re.findall(r"[a-z0-9]+", n))
+            exatos = tokens.issubset(palavras)
+            if not alvo and not exatos and not all(any(p.startswith(t) for p in palavras) for t in tokens):
                 continue
-            prioridade = (0 if r["situacao"] == "Em Funcionamento Normal" else 1,
-                          0 if n == consulta else 1 if n.startswith(consulta) else 2 if consulta in n else 3,
+            prioridade = (0 if ativa else 1,
+                          0 if n == consulta else 1 if n.startswith(consulta) else 2 if consulta in n else 3 if exatos else 4,
                           0 if r["registro"] == "fundo" else 1)
             correspondencias.append((prioridade, r))
         if correspondencias:

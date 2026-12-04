@@ -3,29 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#132c39">
+<meta name="theme-color" content="#12336d">
 <title>Radar da Reforma | Consulta de investimentos</title>
 <link rel="stylesheet" href="/assets/demo.css">
+<script src="/assets/enhancements.js" defer></script>
 <script src="/assets/demo.js" defer></script>
 </head>
 <body class="min-h-screen bg-paper text-ink antialiased">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="border-b border-line bg-white">
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
-    <a href="/demo" class="flex items-center gap-3 font-bold no-underline">
+<header class="site-header border-b border-line bg-white">
+  <div class="header-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-8 sm:py-6">
+    <a href="/demo" class="flex items-center gap-3 text-base font-bold tracking-tight no-underline sm:text-lg">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" fill="none"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="4.5"/><path d="M14 14 22 6"/><circle cx="20.5" cy="7.5" r="1.3" fill="currentColor"/></svg></span>
       <span>Radar da Reforma</span>
     </a>
-    <nav class="flex items-center gap-3 sm:gap-5" aria-label="Ajuda e documentação"><a class="text-sm font-semibold text-brand hover:underline" href="/como-usar">Como usar</a><a class="hidden text-sm text-muted hover:underline sm:inline" href="/docs">Documentação da API</a></nav>
+    <nav class="flex items-center gap-4 sm:gap-7" aria-label="Ajuda e documentação"><a class="header-help text-sm font-semibold text-brand" href="/como-usar">Como usar</a><a class="hidden text-sm text-muted hover:underline sm:inline" href="/docs">Documentação da API</a></nav>
   </div>
 </header>
 <main id="conteudo" class="mx-auto w-full max-w-7xl px-4 pt-6 pb-12 sm:px-8 sm:pt-9">
-  <section aria-labelledby="titulo" class="search-home relative z-20 isolate rounded-2xl border border-line bg-white px-4 pt-10 pb-8 sm:px-10 sm:pt-15 sm:pb-10">
-    <div class="relative z-10 mx-auto max-w-3xl text-center">
-      <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-tint px-3 py-1 text-xs font-semibold text-brand"><span class="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true"></span> Consulta com dados públicos</p>
-      <h1 id="titulo" class="mx-auto max-w-2xl text-4xl leading-[1.04] font-bold tracking-tight sm:text-5xl lg:text-6xl">O que você quer consultar?</h1>
-      <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg">Encontre um fundo por nome ou ticker. Veja os dados oficiais e as simulações disponíveis.</p>
-      <form id="busca" class="mx-auto mt-6 grid max-w-2xl items-start gap-2 text-left sm:grid-cols-[minmax(0,1fr)_126px_auto]">
+  <section aria-labelledby="titulo" class="search-home relative z-20 isolate rounded-3xl px-4 pt-8 pb-5 sm:px-8 sm:pt-10 sm:pb-7">
+    <div class="hero-layout">
+      <div class="hero-copy" data-motion-reveal>
+        <p class="hero-tag"><span class="hero-tag-dot" aria-hidden="true"></span> Dados públicos para investir com contexto</p>
+        <h1 id="titulo" class="hero-title">Investimentos em foco.</h1>
+        <p class="hero-summary">Explore fundos e Tesouro Direto. Do cadastro oficial à simulação, veja de onde vem cada número.</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-static">
+          <svg viewBox="0 0 450 240" role="presentation" fill="none">
+            <defs><linearGradient id="heroScan" x1="235" y1="125" x2="375" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#2562d0" stop-opacity=".08"/><stop offset="1" stop-color="#a9c7fc" stop-opacity=".42"/></linearGradient></defs>
+            <g stroke="#9ebcf6" stroke-opacity=".36"><circle cx="245" cy="123" r="114"/><circle cx="245" cy="123" r="82"/><circle cx="245" cy="123" r="50"/><path d="M245 9v228M131 123h228M164 42l162 162m-162 0L326 42"/></g>
+            <path d="M245 123V9a114 114 0 0 1 89 43Z" fill="url(#heroScan)"/><path d="M245 123 334 52" stroke="#cee1ff" stroke-width="2"/>
+            <g fill="#c8ddff"><circle cx="245" cy="123" r="4"/><circle cx="306" cy="75" r="5"/><circle cx="181" cy="152" r="4"/><circle cx="310" cy="177" r="4"/></g>
+            <g stroke="#c6daff" stroke-opacity=".75"><path d="M306 75h40l12-12h58M181 152h-37l-16 16H48M310 177h40l12 12h53"/></g>
+          </svg>
+          <span class="visual-label visual-a">Fundos / CVM</span>
+          <span class="visual-label visual-b">Taxas / Tesouro</span>
+          <span class="visual-label visual-c">IBS e CBS</span>
+        </div>
+        <div id="motionHero"></div>
+      </div>
+    </div>
+    <div class="hero-search-shell" data-motion-reveal>
+      <form id="busca" class="search-form grid items-start gap-2 text-left sm:grid-cols-[minmax(0,1fr)_140px_auto]">
         <div class="search-field relative"><label for="nome" class="sr-only">Nome ou ticker</label>
           <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.5 4.5"/></svg>
           <input id="nome" class="search-input" placeholder="Nome ou ticker, ex.: MXR" required maxlength="80" minlength="2" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="sugestoes" enterkeyhint="search">
@@ -35,9 +55,16 @@
         <div><label for="tipo" class="sr-only">Tipo de fundo</label><select id="tipo" class="search-filter"><option value="">Todos os tipos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div>
         <button class="primary search-submit" type="submit">Buscar fundo</button>
       </form>
+      <div id="atalhosBusca" class="quick-filters" aria-label="Filtrar por tipo de fundo"><span class="quick-caption">Tipo de fundo:</span>
+        <button type="button" class="filter-chip" data-filter="" aria-pressed="true">Todos</button>
+        <button type="button" class="filter-chip" data-filter="FII" aria-pressed="false">FII</button>
+        <button type="button" class="filter-chip" data-filter="FIDC" aria-pressed="false">FIDC</button>
+        <button type="button" class="filter-chip" data-filter="FIAGRO" aria-pressed="false">Fiagro</button>
+        <button id="atalhoAtivos" type="button" class="filter-chip" aria-pressed="false">Em funcionamento</button>
+      </div>
     </div>
   </section>
-  <nav class="mt-7 flex flex-wrap gap-1 border-b border-line" aria-label="Áreas da consulta">
+  <nav class="section-nav mt-6 flex flex-wrap items-center gap-1" data-motion-reveal aria-label="Áreas da consulta">
     <button type="button" class="tab" data-page="fundos" aria-controls="painelFundos" aria-pressed="true">Fundos</button>
     <button type="button" class="tab" data-page="tesouro" aria-controls="painelTesouro" aria-pressed="false">Tesouro Direto</button>
     <button type="button" class="tab" data-page="calculadora" aria-controls="painelCalculadora" aria-pressed="false">Calculadora IBS/CBS</button>
@@ -46,11 +73,12 @@
 
   <div id="painelFundos" class="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
     <section id="buscaResultados" class="panel lg:col-span-2" aria-labelledby="buscaTitulo" hidden>
-      <h2 id="buscaTitulo" class="section-title">Resultados na CVM</h2>
+      <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 id="buscaTitulo" class="section-title">Resultados na CVM</h2><p class="mt-1 text-sm text-muted">Selecione um registro para abrir o cadastro e o histórico.</p></div>
+      <div id="opcoesResultados" class="result-options" hidden><label class="activity-option"><input id="apenasAtivos" type="checkbox"> Em funcionamento</label><div><label for="ordenarFundos" class="sr-only">Ordenação dos resultados</label><select id="ordenarFundos"><option value="relevancia">Mais relevantes</option><option value="nome">Nome de A a Z</option></select></div></div></div>
       <p id="estadoBusca" class="feedback" role="status" aria-live="polite"></p>
       <div id="lista" class="divide-y divide-line" aria-label="Resultados da busca"></div>
     </section>
-    <section id="ativosDestaque" class="panel lg:col-span-2" aria-labelledby="destaquesTitulo">
+    <section id="ativosDestaque" class="panel lg:col-span-2" data-motion-reveal aria-labelledby="destaquesTitulo">
       <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h2 id="destaquesTitulo" class="section-title">Comece por um ativo</h2><p class="text-sm text-muted">Exemplos de consulta, não recomendações</p></div>
       <div class="grid gap-3 sm:grid-cols-3">
         <button id="exemploMxrf" class="asset" type="button" data-featured="mxrf"><span class="asset-tag">FII</span><strong>Maxi Renda FII</strong><span class="asset-detail">MXRF11 • Histórico e simulação</span></button>
@@ -66,11 +94,12 @@
           <figcaption id="historicoTitulo" class="text-lg font-bold">Histórico publicado</figcaption>
           <p id="historicoTipo" class="mt-1 text-sm text-muted">Valor patrimonial por cota divulgado. Não é a cotação negociada em bolsa.</p>
           <p id="estadoHistorico" class="feedback" role="status" aria-live="polite"></p>
-          <div id="graficoHistorico" class="mt-3" hidden></div>
+          <div id="graficoHistorico" class="chart-shell mt-3" hidden></div>
           <div id="resumoHistorico" class="mt-2 text-xs leading-relaxed text-muted"></div>
           <ul id="fontesHistorico" class="mt-3 text-xs"></ul>
         </figure>
       </div>
+      <div id="graficosComplementares" class="mt-5 grid gap-4 lg:grid-cols-2" aria-label="Indicadores adicionais do fundo" hidden></div>
     </section>
     <section id="simulador" class="panel lg:col-span-2" hidden aria-labelledby="simTitulo">
       <h2 id="simTitulo" class="section-title">Simule uma venda em bolsa</h2>
@@ -114,6 +143,7 @@
       </form>
       <p id="estadoProjecao" class="feedback" role="status" aria-live="polite"></p>
       <div id="metricasProjecao" class="mt-4 grid gap-3 sm:grid-cols-3"></div>
+      <figure id="graficoProjecao" class="chart-shell mt-4 rounded-xl border border-line bg-paper p-4" hidden aria-label="Projeção de aportes e saldo"></figure>
       <details id="caminhoProjecao" class="mt-4" hidden>
         <summary class="cursor-pointer text-sm font-semibold text-brand">Ver a evolução mensal</summary>
         <div class="mt-2 max-h-64 overflow-auto rounded-lg border border-line" tabindex="0" role="region" aria-label="Evolução mensal com rolagem">

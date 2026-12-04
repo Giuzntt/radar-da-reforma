@@ -42,3 +42,15 @@ def test_entradas_ruins_e_ajuda():
     for p in ({"meses":361},{"taxa_aa":"101"},{"aporte_inicial":"0"},{"reforco_mensal":"-1"},{"taxa_aa":"NaN"},{"cpf":"não aceito"}):
         assert client.post("/tesouro/simulacao",json=base|p).status_code==422,p
     assert "Como usar o Radar" in client.get("/como-usar").text
+
+
+def test_sugestoes_respeitam_tipo_e_situacao():
+    ativo={"registro":"fundo","nome":"MAXI RENDA IMOBILIÁRIA","tipo_cvm":"FII","situacao":"Em Funcionamento Normal"}
+    cancelado={"registro":"fundo","nome":"MAXI RENDA FIXA","tipo_cvm":"FIF","situacao":"Cancelado"}
+    indice={"97521225000125":[ativo],"10397614000102":[cancelado]}
+    with patch("descoberta.obter_snapshot",return_value=((indice,"test",None),False)):
+        r=client.get("/fundos/sugestoes",params={"q":"MAXI","tipo":"FIF","somente_ativos":True}).json()
+        assert r["sugestoes"]==[]
+        r=client.get("/fundos/sugestoes",params={"q":"MXR","tipo":"FII","somente_ativos":True}).json()
+        assert r["sugestoes"][0]["ticker_verificado"]=="MXRF11"
+        assert r["sugestoes"][0]["situacao"]=="Em Funcionamento Normal"

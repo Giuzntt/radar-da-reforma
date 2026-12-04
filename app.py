@@ -1,11 +1,12 @@
+import gzip
 import json
 import re
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI
-from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse, Response
 from pydantic import BaseModel, Field
 
 from busca import normalizar, recuperar_hibrida
@@ -20,7 +21,7 @@ from coleta_publica import router as coleta_router
 
 app = FastAPI(
     title="Radar da Reforma",
-    version="0.8.0",
+    version="0.9.0",
     description="POC informativa com corpus oficial curado. Não é orientação fiscal. Não envie dados pessoais.",
 )
 app.include_router(fundos_router)
@@ -75,7 +76,7 @@ def demo():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","versao":"0.8.0","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+    return {"status":"ok","versao":"0.9.0","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
 
 
 @app.get("/assets/demo.css", include_in_schema=False)
@@ -91,3 +92,18 @@ def demo_js():
 @app.get("/como-usar", response_class=HTMLResponse, include_in_schema=False)
 def como_usar():
     return HTMLResponse(Path(__file__).with_name("como_usar.html").read_text(encoding="utf-8"))
+
+
+@app.get("/assets/enhancements.js", include_in_schema=False)
+def enhancements_js(request: Request):
+    base = Path(__file__).with_name("enhancements.js")
+    headers = {"Cache-Control":"no-cache","Vary":"Accept-Encoding"}
+    compactado = base.with_suffix(".js.gz")
+    if compactado.is_file():
+        codificacoes = request.headers.get("accept-encoding","").lower().split(",")
+        aceita_gzip = any(enc.strip()=="gzip" or (enc.strip().startswith("gzip;") and re.search(r"q=0(?:\.0+)?(?:$|;)",enc) is None)
+                          for enc in codificacoes)
+        if aceita_gzip:
+            return FileResponse(compactado,media_type="text/javascript",headers={**headers,"Content-Encoding":"gzip"})
+        return Response(gzip.decompress(compactado.read_bytes()),media_type="text/javascript",headers=headers)
+    return FileResponse(base,media_type="text/javascript",headers=headers)

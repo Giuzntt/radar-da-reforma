@@ -1,6 +1,21 @@
 {
   "name": "radar-da-reforma-demo",
   "private": true,
-  "scripts": {"build:css": "tailwindcss -i ./demo.input.css -o ./demo.css --minify"},
-  "devDependencies": {"@tailwindcss/cli": "4.1.18", "tailwindcss": "4.1.18"}
+  "scripts": {
+    "build:css": "tailwindcss -i ./demo.input.css -o ./demo.css --minify",
+    "build:visuals": "esbuild enhancements.jsx --bundle --platform=browser --format=iife --minify --legal-comments=eof --define:process.env.NODE_ENV=\\\"production\\\" --outfile=enhancements.js && node -e \"const fs=require('node:fs'); fs.appendFileSync('enhancements.js', '\\\\n/*!\\\\n' + fs.readFileSync('THIRD_PARTY_NOTICES.md', 'utf8').replaceAll('*/', '* /') + '\\\\n*/\\\\n')\"",
+    "build": "npm run build:css && npm run build:visuals"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.1.18",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.1.18"
+  },
+  "dependencies": {
+    "apexcharts": "3.54.1",
+    "lottie-react": "3.1.2",
+    "motion": "15.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
 }

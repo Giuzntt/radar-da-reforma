@@ -9,6 +9,9 @@ let selected = "", searchId = 0, profileId = 0, simulationId = 0, treasuryId = 0
 let treasuryRequested = false, publicationsRequested = false;
 let treasuryData = null, projecaoId = 0;
 let suggestions = [], highlighted = -1, suggestId = 0, debounce, suggestionRequest;
+let searchResults = null, onlyActive = false;
+const compactCurrency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
+const compactNumber = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 const examples = {
   mxrf: { nome: "Maxi Renda FII", cnpj: "97521225000125", ticker_verificado: "MXRF11" },
   kinea: { nome: "Kinea Renda Imobiliária", cnpj: "12005956000165" },
@@ -64,6 +67,8 @@ for (const tab of document.querySelectorAll("[data-page]")) {
     }
     for (const [key, id] of Object.entries(panels)) el(id).hidden = key !== page;
     el("busca").hidden = page !== "fundos";
+    el("atalhosBusca").hidden = page !== "fundos";
+    el("busca").parentElement.hidden = page !== "fundos";
     dismissSuggestions();
     if (page === "tesouro" && !treasuryRequested) loadTreasury();
     if (page === "fontes" && !publicationsRequested) loadPublications();
@@ -74,6 +79,7 @@ function clearProfile() {
   selected = ""; profileId++; simulationId++;
   el("perfil").hidden = true;
   el("simulador").hidden = true; el("detalhes").hidden = true;
+  clearChart(el("graficoHistorico")); clearChart(el("graficosComplementares")); el("graficosComplementares").hidden = true;
   el("valores").replaceChildren(); message("estadoSim", "");
 }
 
@@ -107,6 +113,7 @@ function chooseSuggestion(row) {
   dismissSuggestions();
   searchId++;
   el("lista").replaceChildren();
+  el("opcoesResultados").hidden = true;
   el("buscaResultados").hidden = false;
   openProfile(row, "estadoBusca");
 }
@@ -119,7 +126,8 @@ function queueSuggestions() {
   debounce = setTimeout(async () => {
     suggestionRequest = new AbortController();
     try {
-      const params = new URLSearchParams({ q, limite: "6" });
+      const params = new URLSearchParams({ q, limite: "6", somente_ativos: String(onlyActive) });
+      if (el("tipo").value) params.set("tipo", el("tipo").value);
       const data = await api("/fundos/sugestoes?" + params, { signal: suggestionRequest.signal });
       if (id !== suggestId || el("nome") !== document.activeElement || q !== el("nome").value.trim()) return;
       suggestions = Array.isArray(data.sugestoes) ? data.sugestoes.slice(0, 6) : [];
@@ -146,7 +154,25 @@ function queueSuggestions() {
 el("nome").addEventListener("input", queueSuggestions);
 el("nome").addEventListener("focus", queueSuggestions);
 el("nome").addEventListener("blur", dismissSuggestions);
-el("tipo").addEventListener("change", dismissSuggestions);
+function syncChips() {
+  for (const chip of document.querySelectorAll("[data-filter]")) chip.setAttribute("aria-pressed", String(chip.dataset.filter === el("tipo").value));
+  el("atalhoAtivos").setAttribute("aria-pressed", String(onlyActive));
+  el("apenasAtivos").checked = onlyActive;
+}
+function applyFundFilters() {
+  dismissSuggestions(); syncChips();
+  if (el("nome").value.trim().length >= 2) el("busca").requestSubmit();
+}
+for (const chip of document.querySelectorAll("[data-filter]")) {
+  chip.addEventListener("click", () => {
+    el("tipo").value = chip.dataset.filter || ""; applyFundFilters();
+    if (!el("nome").value.trim()) el("nome").focus();
+  });
+}
+el("tipo").addEventListener("change", applyFundFilters);
+el("atalhoAtivos").addEventListener("click", () => { onlyActive = !onlyActive; applyFundFilters(); });
+el("apenasAtivos").addEventListener("change", () => { onlyActive = el("apenasAtivos").checked; applyFundFilters(); });
+el("ordenarFundos").addEventListener("change", renderFundResults);
 el("nome").addEventListener("keydown", (event) => {
   if (event.key === "Escape") { if (!el("sugestoes").hidden) event.preventDefault(); dismissSuggestions(); return; }
   if (!suggestions.length) return;
@@ -164,7 +190,8 @@ el("busca").addEventListener("submit", async (event) => {
   const id = ++searchId;
   dismissSuggestions();
   clearProfile(); el("lista").replaceChildren(); el("buscaResultados").hidden = false;
-  const query = new URLSearchParams({ nome: el("nome").value.trim(), limite: "12" });
+  searchResults = null;
+  const query = new URLSearchParams({ nome: el("nome").value.trim(), limite: "12", somente_ativos: String(onlyActive) });
   if (el("tipo").value) query.set("tipo", el("tipo").value);
   message("estadoBusca", "Consultando o cadastro da CVM…");
   const submit = event.currentTarget.querySelector('[type="submit"]');
@@ -172,23 +199,33 @@ el("busca").addEventListener("submit", async (event) => {
   try {
     const data = await api("/fundos/busca?" + query);
     if (id !== searchId) return;
-    const resultados = data.resultados || [];
-    message("estadoBusca", data.total ? "Mostrando " + resultados.length + " de " + data.total + (data.cache_desatualizado ? " • cadastro em cache" : "") : "Nenhum fundo encontrado. Tente outro nome, ticker ou tipo.");
-    for (const row of resultados) {
-      const button = text(el("lista"), "button", "", "result-row");
-      button.type = "button";
-      const item = text(button, "span", "", "min-w-0");
-      text(item, "span", [row.ticker_verificado, row.nome].filter(Boolean).join(" • "), "block text-sm font-bold");
-      text(item, "span", [row.tipo_cvm, row.cnpj, row.situacao].filter(Boolean).join(" • "), "mt-1 block text-xs text-muted");
-      text(button, "span", "Ver fundo", "shrink-0 text-xs font-semibold text-brand");
-      button.addEventListener("click", () => openProfile(row));
-    }
+    searchResults = data;
+    renderFundResults();
   } catch (err) {
     if (id === searchId) message("estadoBusca", err.message);
   } finally {
     submit.disabled = false;
   }
 });
+
+function renderFundResults() {
+  if (!searchResults) return;
+  const data = searchResults;
+  const resultados = Array.isArray(data.resultados) ? [...data.resultados] : [];
+  if (el("ordenarFundos").value === "nome") resultados.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  el("opcoesResultados").hidden = false;
+  el("lista").replaceChildren();
+  message("estadoBusca", data.total ? "Mostrando " + resultados.length + " de " + data.total + (data.cache_desatualizado ? " • cadastro em cache" : "") : "Nenhum fundo encontrado. Tente outro nome, ticker ou tipo.");
+  for (const row of resultados) {
+    const button = text(el("lista"), "button", "", "result-row");
+    button.type = "button";
+    const item = text(button, "span", "", "min-w-0");
+    text(item, "span", [row.ticker_verificado, row.nome].filter(Boolean).join(" • "), "block text-sm font-bold");
+    text(item, "span", [row.tipo_cvm, row.cnpj, row.situacao].filter(Boolean).join(" • "), "mt-1 block text-xs text-muted");
+    text(button, "span", "Ver fundo", "shrink-0 text-xs font-semibold text-brand");
+    button.addEventListener("click", () => openProfile(row));
+  }
+}
 
 async function openProfile(row, statusId = "estadoBusca") {
   clearProfile();
@@ -321,6 +358,7 @@ el("simTesouro").addEventListener("submit", async (event) => {
   const submit = event.currentTarget.querySelector('[type="submit"]');
   const payload = { aporte_inicial: el("aporteInicial").value, reforco_mensal: el("reforcoMensal").value, meses: Number(el("mesesTesouro").value), taxa_aa: el("taxaTesouro").value };
   el("metricasProjecao").replaceChildren(); el("linhasProjecao").replaceChildren(); el("caminhoProjecao").hidden = true;
+  clearChart(el("graficoProjecao")); el("graficoProjecao").hidden = true;
   if (!payload.taxa_aa || !Number.isInteger(payload.meses) || (!Number(payload.aporte_inicial) && !Number(payload.reforco_mensal))) {
     message("estadoProjecao", "Informe uma taxa e pelo menos um aporte positivo."); return;
   }
@@ -340,6 +378,7 @@ el("simTesouro").addEventListener("submit", async (event) => {
       text(line, "td", formatBRL(row.saldo), "p-2.5 text-right tabular-nums");
     }
     el("caminhoProjecao").hidden = !path.length;
+    if (path.length) drawProjection(path, payload);
     message("estadoProjecao", data.aviso || "Projeção bruta e hipotética. Não considera custos, tributos ou preço de mercado.");
   } catch (err) {
     if (id === projecaoId) message("estadoProjecao", err.message);
@@ -412,12 +451,12 @@ function svgElement(parent, tag, attributes) {
   return e;
 }
 
-function drawHistory(series, metricLabel, format, formatDate = date) {
-  const holder = el("graficoHistorico");
-  const view = svgElement(holder, "svg", { viewBox: "0 0 600 214", role: "img", "aria-labelledby": "chart-title chart-description", class: "block w-full" });
-  svgElement(view, "title", { id: "chart-title" }).textContent = "Histórico: " + metricLabel;
+function drawHistory(series, metricLabel, format, formatDate = date, holder = el("graficoHistorico"), formatAxis = format) {
+  const i = holder.id || "fund-nav";
+  const view = svgElement(holder, "svg", { viewBox: "0 0 600 214", role: "img", "aria-labelledby": i+"-title "+i+"-description", class: "block w-full" });
+  svgElement(view, "title", { id: i+"-title" }).textContent = "Histórico: " + metricLabel;
   const first = series[0], last = series.at(-1);
-  svgElement(view, "desc", { id: "chart-description" }).textContent = series.length + " observações, de " + formatDate(first.data) + " a " + formatDate(last.data) + ". Primeiro valor: " + format(first.valor) + ". Último: " + format(last.valor) + ".";
+  svgElement(view, "desc", { id: i+"-description" }).textContent = series.length + " observações, de " + formatDate(first.data) + " a " + formatDate(last.data) + ". Primeiro valor: " + format(first.valor) + ". Último: " + format(last.valor) + ".";
   const values = series.map((entry) => entry.valor);
   const rawLow = Math.min(...values), rawHigh = Math.max(...values);
   const padding = Math.max((rawHigh - rawLow) * 0.12, Math.abs(rawHigh) * 0.01, 0.001);
@@ -430,7 +469,7 @@ function drawHistory(series, metricLabel, format, formatDate = date) {
   for (let i = 0; i < 4; i++) {
     const y = top + i * (bottom - top) / 3;
     svgElement(view, "line", { x1: left, y1: y, x2: right, y2: y, class: "chart-grid" });
-    svgElement(view, "text", { x: left - 10, y: y + 4, "text-anchor": "end", class: "chart-label" }).textContent = format(max - i * (max - min) / 3);
+    svgElement(view, "text", { x: left - 10, y: y + 4, "text-anchor": "end", class: "chart-label" }).textContent = formatAxis(max - i * (max - min) / 3);
   }
   const pts = series.map(point);
   if (series.length > 1) {
@@ -446,11 +485,13 @@ function drawHistory(series, metricLabel, format, formatDate = date) {
     svgElement(view, "text", { x: (left + right) / 2, y: 201, "text-anchor": "middle", class: "chart-label" }).textContent = formatDate(last.data);
   }
   holder.hidden = false;
+  return view;
 }
 
 async function loadHistory(cnpj, id) {
   const graph = el("graficoHistorico"), context = el("resumoHistorico"), sources = el("fontesHistorico");
-  graph.hidden = true; graph.replaceChildren(); context.replaceChildren(); sources.replaceChildren();
+  graph.hidden = true; clearChart(graph); context.replaceChildren(); sources.replaceChildren();
+  const complementary = el("graficosComplementares"); clearChart(complementary); complementary.hidden = true;
   message("historicoTipo", "Dados divulgados à CVM. Não é cotação negociada em bolsa.");
   message("estadoHistorico", "Carregando o histórico público…");
   try {
@@ -473,7 +514,9 @@ async function loadHistory(cnpj, id) {
     } else {
       const last = series.at(-1);
       message("estadoHistorico", "Última referência: " + formatDate(last.data) + " • " + format(last.valor));
-      drawHistory(series, metric, format, formatDate);
+      const fallback = drawHistory(series, metric, format, formatDate);
+      enhanceChart(graph, fallback, {type:"line", title:metric, categories:series.map((p)=>formatDate(p.data)), series:[{name:metric,data:series.map((p)=>p.valor)}], format: monetary ? "brl" : "number"});
+      renderComplements(complementary, data, formatDate);
       const stats = data.ultimo_informe || {};
       const patrimonio = chartNumber(stats.patrimonio_liquido);
       const cotistas = chartNumber(stats.cotistas);
@@ -529,3 +572,103 @@ el("executarCalc").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+
+function clearChart(holder) {
+  for (const mount of holder.querySelectorAll(".chart-enhancement")) {
+    try { window.RadarVisuals?.destroyChart?.(mount); } catch { /* Optional visual layer. */ }
+  }
+  holder.replaceChildren();
+}
+
+async function enhanceChart(holder, fallback, config) {
+  const bridge = window.RadarVisuals;
+  if (!bridge?.renderChart) return;
+  const mount = text(holder, "div", "", "chart-enhancement is-preparing");
+  mount.setAttribute("aria-hidden", "true");
+  const run = async () => {
+    if (!mount.isConnected || mount.closest("[hidden]")) return false;
+    try { return Boolean(await bridge.renderChart(mount, config)); }
+    catch { return false; }
+  };
+  const success = await run();
+  if (!mount.isConnected) {
+    try { bridge.destroyChart?.(mount); } catch { /* Ignore late visual completion. */ }
+    return;
+  }
+  if (success && mount.childElementCount) {
+    mount.classList.remove("is-preparing");
+    mount.removeAttribute("aria-hidden");
+    fallback.setAttribute('hidden', '');
+  } else {
+    try { bridge.destroyChart?.(mount); } catch { /* Show local SVG. */ }
+    mount.remove();
+  }
+}
+
+function datedSeries(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(-400).map((row) => ({ data:row.data, timestamp:Date.parse(row.data), valor:chartNumber(row.valor) }))
+    .filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.data) && Number.isFinite(p.timestamp) && p.valor !== null)
+    .sort((a,b) => a.timestamp - b.timestamp);
+}
+
+function renderComplements(holder, data, formatDate) {
+  const fields = [
+    { id:"graficoPatrimonio", title:"Patrimônio líquido mensal", values:data.serie_patrimonio, format:formatBRL, axis:(v)=>compactCurrency.format(v), units:"brl" },
+    { id:"graficoCotistas", title:"Número de cotistas", values:data.serie_cotistas, format:(v)=>perc.format(v), axis:(v)=>compactNumber.format(v), units:"number" },
+  ];
+  for (const field of fields) {
+    const series = datedSeries(field.values);
+    if (!series.length) continue;
+    holder.hidden = false;
+    const card = text(holder, "figure", "", "min-w-0 rounded-xl border border-line bg-paper p-4");
+    text(card, "figcaption", field.title, "text-base font-bold tracking-tight");
+    const last = series.at(-1);
+    text(card, "p", "Última referência: " + formatDate(last.data) + " • " + field.format(last.valor), "mt-1 text-xs text-muted");
+    const chart = text(card, "div", "", "chart-shell mt-2");
+    chart.id = field.id;
+    const svg = drawHistory(series, field.title, field.format, formatDate, chart, field.axis);
+    enhanceChart(chart, svg, {type:"line", title:field.title, categories:series.map((p)=>formatDate(p.data)), series:[{name:field.title,data:series.map((p)=>p.valor)}], format:field.units});
+  }
+}
+
+function drawProjection(raw, payload) {
+  const holder = el("graficoProjecao");
+  const contribution = Math.round(Number(payload.reforco_mensal) * 100);
+  const initial = Math.round(Number(payload.aporte_inicial) * 100);
+  const points = raw.map((row) => ({month:Number(row.mes), balance:chartNumber(row.saldo)}))
+    .filter((v) => Number.isInteger(v.month) && v.month >= 0 && v.month <= 360 && v.balance !== null)
+    .sort((a,b) => a.month - b.month)
+    .map((v) => ({ ...v, contributed:(initial + contribution * v.month) / 100 }));
+  if (!points.length) return;
+  holder.hidden = false;
+  text(holder, "figcaption", "Como o saldo evolui com os aportes", "text-base font-bold tracking-tight");
+  text(holder, "p", "Valores brutos em reais • projeção hipotética, sem custos ou tributos.", "mt-1 text-xs text-muted");
+  const chart = text(holder, "div", "", "chart-shell mt-2");
+  const last = points.at(-1), first = points[0];
+  const svg = svgElement(chart, "svg", {viewBox:"0 0 600 234", role:"img", "aria-labelledby":"projecao-chart-title projecao-chart-desc",class:"block w-full"});
+  svgElement(svg,"title",{id:"projecao-chart-title"}).textContent = "Saldo projetado e total aportado por mês";
+  svgElement(svg,"desc",{id:"projecao-chart-desc"}).textContent = "No mês " + last.month + ", saldo bruto " + formatBRL(last.balance) + " e total aportado " + formatBRL(last.contributed) + ".";
+  const x1=104,x2=578,y1=16,y2=193, maxValue=Math.max(1,...points.flatMap((p)=>[p.balance,p.contributed]))*1.06;
+  const xy = (point, key) => [
+    first.month === last.month ? (x1+x2)/2 : x1+(point.month-first.month)/(last.month-first.month)*(x2-x1),
+    y2-(point[key]/maxValue)*(y2-y1),
+  ];
+  for (let i=0; i<4; i++) {
+    const y=y1+i*(y2-y1)/3;
+    svgElement(svg,"line",{x1,y1:y,x2,y2:y,class:"chart-grid"});
+    svgElement(svg,"text",{x:x1-8,y:y+4,"text-anchor":"end",class:"chart-label"}).textContent=compactCurrency.format(maxValue*(1-i/3));
+  }
+  for (const [key, cls] of [["balance","chart-balance"],["contributed","chart-contributions"]]) {
+    const coordinates=points.map((p)=>xy(p,key));
+    if (coordinates.length > 1) svgElement(svg,"polyline",{points:coordinates.map(([x,y])=>x.toFixed(1)+","+y.toFixed(1)).join(" "),class:"chart-line "+cls});
+    const point=coordinates.at(-1);
+    svgElement(svg,"circle",{cx:point[0],cy:point[1],r:4,class:"chart-point "+cls});
+  }
+  svgElement(svg,"text",{x:x1,y:221,class:"chart-label"}).textContent="Mês "+first.month;
+  svgElement(svg,"text",{x:x2,y:221,"text-anchor":"end",class:"chart-label"}).textContent="Mês "+last.month;
+  const legend=text(holder,"div","","chart-legend mt-2");
+  text(legend,"span","Linha contínua: saldo bruto projetado");
+  text(legend,"span","Linha tracejada: total acumulado de aportes");
+  enhanceChart(chart,svg,{type:"line",title:"Saldo e aportes por mês",categories:points.map((p)=>"Mês "+p.month),series:[{name:"Saldo bruto projetado",data:points.map((p)=>p.balance)},{name:"Aportes acumulados",data:points.map((p)=>p.contributed),dashStyle:"Dash"}],format:"brl"});
+}

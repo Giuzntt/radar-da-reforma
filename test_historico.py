@@ -24,6 +24,8 @@ def test_versao_e_mes_da_cvm():
         d=r.json()
         assert d["serie"]==[{"data":"2026-09-01","valor":"9.34"},{"data":"2026-10-01","valor":"9.16"}]
         assert d["ultimo_informe"]["cotistas"]==500 and d["ultimo_informe"]["versao"]==2
+        assert d["serie_patrimonio"][-1]=={"data":"2026-10-01","valor":"5500.12"}
+        assert d["serie_cotistas"][-1]=={"data":"2026-10-01","valor":500}
         assert "não é cotação" in d["aviso"]
 
 

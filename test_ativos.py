@@ -45,3 +45,12 @@ def test_demo_e_swagger():
     assert client.get("/",follow_redirects=False).headers["location"]=="/demo"
     assert "Simule uma venda" in client.get("/demo").text
     assert client.get("/docs").status_code==200
+
+
+def test_busca_cnpj_e_prefixo_com_filtro_de_ativos():
+    cancelado=OUTRO|{"situacao":"Cancelado"}
+    with patch("ativos.obter_snapshot",return_value=(({"97521225000125":[FII],"10397614000102":[cancelado]},"teste",None),False)):
+        r=client.get("/fundos/busca",params={"nome":"97.521.225/0001-25","somente_ativos":True}).json()
+        assert r["total"]==1 and r["resultados"][0]["ticker_verificado"]=="MXRF11"
+        r=client.get("/fundos/busca",params={"nome":"Maxi Re","somente_ativos":True}).json()
+        assert r["total"]==1 and r["resultados"][0]["cnpj"]==CNPJ

@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 
 node_modules/
+
+enhancements.js
+enhancements.js.gz
