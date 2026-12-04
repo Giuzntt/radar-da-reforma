@@ -4,11 +4,13 @@ POC de consulta à reforma tributária do consumo (IBS/CBS), com foco em serviç
 
 - `POST /perguntar`: pergunta pública, com `data_referencia` opcional.
 - `GET /fundos/{cnpj}/reforma`: cadastro CVM + leitura documental da reforma. [Escopo e fontes](docs/fundos.md).
-- `GET /docs`: demo pelo Swagger.
+- `GET /demo`: busca por nome, seleção e simulação de venda do MXRF11.
+- `GET /docs`: Swagger; inclui `GET /fundos/busca`, `GET /ativos/{ticker}` e `POST /simulacoes/venda-fii`.
+- [Fontes, taxas, limites da simulação e contexto da reforma](docs/simulador.md).
 - `GET /health`: versão e tamanho do corpus.
 - [Estratégia RAG, contexto e avaliações](docs/estrategia-rag.md).
 
-**Demo publicada:** [Swagger](https://radar-da-reforma-sigma.vercel.app/docs).
+**Demo publicada:** [Radar da Reforma](https://radar-da-reforma-sigma.vercel.app/demo).
 
 ## Executar
 

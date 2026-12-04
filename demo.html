@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar da Reforma · Fundos e tributos</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6f5;--ink:#172e25;--muted:#435950;--line:#cbd7d1;--green:#175740;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:28px 16px 52px}header{padding:20px 0 24px}small,.muted{color:var(--muted)}h1{font-size:clamp(30px,7vw,47px);line-height:1.08;margin:6px 0 12px}h2{margin-top:0;font-size:23px;line-height:1.2}section{margin-bottom:18px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:14px}p{margin:8px 0 14px}a{color:var(--green);text-underline-offset:3px}label{display:block;font-weight:650;margin-bottom:4px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:155px}input,select,button{border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit}input,select{width:100%;background:white;color:var(--ink)}button{background:var(--green);color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.result{display:block;text-align:left;width:100%;margin-top:8px;background:#eef5f1;color:var(--ink)}.result:focus,button:focus,input:focus,select:focus,a:focus{outline:3px solid #daa331;outline-offset:2px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.metric{background:#eef5f1;border-radius:8px;padding:12px}.metric strong{display:block;font-size:20px}ul{padding-left:20px}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<header><small>POC · DADOS PÚBLICOS · SEM LOGIN</small><h1>Radar da Reforma</h1><p>Encontre um fundo e veja, separadamente, os custos do ativo, o IR da venda e o que a reforma do consumo pode afetar.</p><a href="/docs">Documentação da API</a></header>
+<section>
+<h2>1. Encontre um fundo</h2>
+<form id="busca"><div class="row"><div class="field"><label for="nome">Nome ou ticker</label><input id="nome" required maxlength="80" minlength="2" value="MXRF11" autocomplete="off"></div>
+<div class="field"><label for="tipo">Tipo</label><select id="tipo"><option value="">Todos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div><button>Buscar</button></div></form>
+<p id="estadoBusca" class="muted" role="status"></p><div id="lista"></div>
+</section>
+<section id="perfil" hidden><h2 id="nomeAtivo"></h2><div id="infoAtivo"></div><ul id="fontesAtivo"></ul></section>
+<section id="simulador" hidden>
+<h2>2. Simule uma venda de MXRF11 em bolsa</h2>
+<p class="muted">Exemplo para pessoa física residente no Brasil. Use números fictícios; o cálculo não apura a DARF.</p>
+<form id="sim"><div class="row">
+<div class="field"><label for="venda">Venda bruta (R$)</label><input id="venda" type="number" min="0.01" step="0.01" required value="11000"></div>
+<div class="field"><label for="custo">Custo das cotas vendidas (R$)</label><input id="custo" type="number" min="0" step="0.01" required value="10000"></div>
+<div class="field"><label for="despesas">Despesas de venda (R$)</label><input id="despesas" type="number" min="0" step="0.01" required value="0"></div>
+<button>Simular venda</button></div></form>
+<p id="estadoSim" role="status"></p><div id="valores" class="metrics"></div>
+<div id="detalhes" hidden><p><strong>IBS/CBS:</strong> não calculado neste cenário. A calculadora da Receita é para operações do regime regular, não para o IR de uma venda de cotas.</p><p class="muted">Não considera IR retido, compensação de prejuízos ou outras operações do mês. Vender em bolsa não é resgatar do fundo. A taxa de administração não é descontada novamente da venda.</p><a id="fonteIr" href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/renda-variavel/fundos-de-investimento-no-brasil">Fonte do IR: Receita Federal</a></div>
+</section>
+<p class="muted">Consulta documental e simulação educativa. Não há cotação em tempo real nem recomendação de investimento.</p>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+let selecionado='', buscaId=0, perfilId=0, simId=0;
+function texto(parent,tag,value){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
+function fonte(parent,label,url){
+  const allowed=['fnet.bmfbovespa.com.br','www.xpasset.com.br','www.planalto.gov.br','dados.cvm.gov.br'];
+  try{const u=new URL(url);if(u.protocol!=='https:'||!allowed.includes(u.hostname))return;const li=document.createElement('li');const a=texto(li,'a',label);a.href=u.href;parent.append(li)}catch{}
+}
+async function api(path,options){const r=await fetch(path,options);const b=await r.json();if(!r.ok)throw Error(typeof b.detail==='string'?b.detail:'Não foi possível consultar. Confira os campos.');return b}
+function limpar(){selecionado='';perfilId++;simId++;el('perfil').hidden=true;el('simulador').hidden=true;el('detalhes').hidden=true;el('valores').replaceChildren();el('estadoSim').textContent='';}
+el('busca').addEventListener('submit',async event=>{
+ event.preventDefault();limpar();const id=++buscaId;el('lista').replaceChildren();el('estadoBusca').textContent='Consultando o cadastro da CVM…';
+ try{
+  const q=new URLSearchParams({nome:el('nome').value.trim(),limite:'12'});
+  if(el('tipo').value)q.set('tipo',el('tipo').value);
+  const b=await api('/fundos/busca?'+q);if(id!==buscaId)return;
+  el('estadoBusca').textContent=b.total?('Exibindo '+b.resultados.length+' de '+b.total+(b.cache_desatualizado?' · snapshot em cache':'')):'Nenhum fundo encontrado.';
+  for(const r of b.resultados){
+   const button=texto(el('lista'),'button',[r.ticker_verificado,r.nome,r.tipo_cvm,r.cnpj,r.situacao].filter(Boolean).join(' · '));
+   button.type='button';button.className='result';button.addEventListener('click',()=>abrir(r))
+  }
+ }catch(error){if(id===buscaId)el('estadoBusca').textContent=error.message}
+});
+async function abrir(r){
+ limpar();const id=perfilId;el('estadoBusca').textContent='Consultando o fundo selecionado…';
+ try{
+  const b=await api(r.ticker_verificado?'/ativos/'+encodeURIComponent(r.ticker_verificado):'/fundos/'+encodeURIComponent(r.cnpj)+'/reforma');
+  if(id!==perfilId)return;
+  selecionado=r.ticker_verificado||'';el('nomeAtivo').textContent=[r.ticker_verificado,r.nome].filter(Boolean).join(' · ');
+  const panel=el('infoAtivo');panel.replaceChildren();el('fontesAtivo').replaceChildren();
+  texto(panel,'p','CNPJ '+r.cnpj+' · '+r.tipo_cvm+' · '+r.situacao);
+  if(b.taxas){texto(panel,'p','Taxa de administração divulgada: 0,90% a.a. ('+b.taxas.administracao.referencia+'). Despesa do fundo.');texto(panel,'p','Taxa de resgate: não se aplica a este cenário de venda em bolsa. Despesas de negociação dependem da operação.');fonte(el('fontesAtivo'),'Relatório do fundo (taxa de administração)',b.taxas.administracao.fonte)}
+  else texto(panel,'p','Taxas do fundo ainda não verificadas nesta POC. Consulte o regulamento e os informes do produto.');
+  texto(panel,'p',b.reforma.fundo.resumo);
+  texto(panel,'p',b.reforma.prestador.resumo);
+  fonte(el('fontesAtivo'),'Ficha cadastral: base oficial da CVM',b.cadastro.fonte);
+  fonte(el('fontesAtivo'),'LC 214: enquadramento do fundo',b.reforma.fundo.fonte);
+  el('perfil').hidden=false;el('simulador').hidden=selecionado!=='MXRF11';
+  el('estadoBusca').textContent='Fundo selecionado.';el('nomeAtivo').tabIndex=-1;el('nomeAtivo').focus()
+ }catch(error){if(id===perfilId)el('estadoBusca').textContent=error.message}
+}
+el('sim').addEventListener('submit',async event=>{
+ event.preventDefault();const id=++simId;el('estadoSim').textContent='Calculando o exemplo…';el('valores').replaceChildren();el('detalhes').hidden=true;
+ try{
+  const b=await api('/simulacoes/venda-fii',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:selecionado,valor_bruto_venda:el('venda').value,custo_total_aquisicao:el('custo').value,despesas_venda:el('despesas').value})});
+  if(id!==simId)return;
+  el('estadoSim').textContent='Resultado da venda isolada estimada';const v=b.valores_brl;
+  for(const [k,label] of [['ganho_ou_perda','Ganho ou perda'],['ir_bruto_estimado','IR bruto estimado'],['recebimento_estimado_apos_despesas_e_ir_bruto','Recebimento estimado']]){
+   const card=texto(el('valores'),'div',label);card.className='metric';texto(card,'strong',fmt.format(Number(v[k])))
+  }
+  el('detalhes').hidden=false
+ }catch(error){if(id===simId)el('estadoSim').textContent=error.message}
+});
+</script>
+</body></html>
