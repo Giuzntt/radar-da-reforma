@@ -1,2 +1,21 @@
-# radar-da-reforma
-POC de consulta à reforma tributária do consumo: IBS/CBS e serviços financeiros, com fontes oficiais.
+# Radar da Reforma
+
+POC de consulta à reforma tributária do consumo (IBS/CBS), com foco em serviços financeiros. Mostra a fonte ou explica quando não encontrou evidência suficiente. Não é aconselhamento fiscal. Não envie dados pessoais.
+
+- `POST /perguntar`: pergunta pública, com `data_referencia` opcional.
+- `GET /docs`: demo pelo Swagger.
+- `GET /health`: versão e tamanho do corpus.
+- [Estratégia RAG, contexto e avaliações](docs/estrategia-rag.md).
+
+**Demo publicada:** [Swagger](https://radar-da-reforma-sigma.vercel.app/docs).
+
+## Executar
+
+Python 3.12, num ambiente virtual:
+
+    python -m pip install -r requirements-dev.txt
+    python -m pytest -q
+    python -m uvicorn app:app --reload
+
+Exemplo: `{"pergunta":"Onde a lei fala de serviços financeiros?"}`.
+O corpus inicial tem quatro notas verificadas e datadas, com links para Planalto, Fazenda e Receita. Não há acesso a modelo externo, credenciais, envio da pergunta a terceiros pela aplicação, rastreamento na aplicação ou dados de empregador. Swagger carrega seus arquivos de interface pela CDN externa padrão. A Vercel detecta FastAPI pela configuração da raiz.
