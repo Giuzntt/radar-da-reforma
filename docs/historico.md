@@ -1,0 +1,7 @@
+# Série histórica de FII
+
+A rota `GET /fundos/{cnpj}/historico` lê o arquivo do ano no [Informe Mensal Estruturado de FII da CVM](https://dados.cvm.gov.br/dataset/fii-doc-inf_mensal). Usa o campo `Valor_Patrimonial_Cotas` do complemento e a maior versão disponível em cada mês. A data normalizada para o primeiro dia é uma chave de mês, não um negócio daquele dia. Patrimônio líquido e número de cotistas do último informe são apresentados quando disponíveis.
+
+Por padrão, o ano solicitado é o corrente; use `?ano=2025` para outro ano coberto. A ausência de informe público não equivale a valor zero. Se a consulta falhar, há um snapshot datado só de MXRF11 e Kinea Renda Imobiliária para a demo de 2026. O recorte deriva da base CVM e mantém a [licença ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Reproduza com `python -m scripts.atualizar_historico_demo 2026 /caminho/inf_mensal_fii_2026.zip`, usando o ZIP oficial completo.
+
+**Não é cotação nem retorno total.** O Radar não copia nem redistribui dados do [Google Finance](https://www.google.com/intl/en-US/googlefinance/disclaimer/) e não automatiza a coleta do [Hub Público da B3](https://www.b3.com.br/pt_br/dados/hub-de-dados-publicos/). Para preço de mercado ou atualização intradiária, a evolução adequada é integrar um provedor com cobertura para os ativos e licença de uso e redistribuição compatíveis. Não há negociação pelo Radar.

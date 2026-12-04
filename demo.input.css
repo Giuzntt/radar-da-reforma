@@ -46,3 +46,16 @@
 .skip:focus {transform:translateY(0)}
 @media(max-width:640px){.radar-art{opacity:.37}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@layer components {
+  .lookup {@apply border border-mint/60 shadow-lg shadow-slate-950/20;}
+  .asset {@apply flex min-h-30 flex-col items-start gap-2 rounded-xl border border-line px-4 py-3 text-left hover:border-brand hover:bg-tint;}
+  .asset strong {@apply text-base leading-tight font-bold text-ink;}
+  .asset-tag {@apply rounded-sm bg-tint px-2 py-0.5 text-xs font-bold text-brand;}
+  .asset-detail {@apply text-xs leading-relaxed text-muted;}
+  .code-box {@apply max-h-96 rounded-lg border border-line bg-white px-3 py-2 font-mono text-xs leading-relaxed text-ink;}
+}
+.chart-grid {stroke:#cbd7d8;stroke-width:1;stroke-dasharray:4 3}
+.chart-line {stroke:#075e55;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none;vector-effect:non-scaling-stroke}
+.chart-fill {fill:#b6efd8;fill-opacity:.28}
+.chart-point {fill:#075e55;stroke:white;stroke-width:1.5}
+.chart-label {fill:#4b6068;font:14px system-ui,sans-serif}

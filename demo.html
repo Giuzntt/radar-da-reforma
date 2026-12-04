@@ -21,10 +21,15 @@
 </header>
 <main id="conteudo" class="mx-auto w-full max-w-7xl px-4 pt-6 pb-12 sm:px-8 sm:pt-9">
   <section aria-labelledby="titulo" class="hero relative isolate overflow-hidden rounded-2xl px-5 py-8 text-white sm:px-10 sm:py-10">
-    <div class="relative z-10 max-w-2xl">
+    <div class="relative z-10 mx-auto max-w-3xl text-center">
       <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-white"><span class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true"></span> Consulta com dados públicos</p>
-      <h1 id="titulo" class="max-w-xl text-4xl leading-[1.04] font-bold tracking-tight sm:text-5xl lg:text-6xl">Investimentos, da fonte à simulação.</h1>
-      <p class="mt-4 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg">Consulte fundos e títulos públicos e entenda o que é taxa do ativo, IR da venda ou regra da reforma tributária.</p>
+      <h1 id="titulo" class="mx-auto max-w-2xl text-4xl leading-[1.04] font-bold tracking-tight sm:text-5xl lg:text-6xl">Pesquise fundos. Simule a venda.</h1>
+      <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg">Busque um ativo para ver os dados oficiais, o histórico publicado e as simulações disponíveis.</p>
+      <form id="busca" class="lookup mx-auto mt-7 grid max-w-2xl items-end gap-3 rounded-xl bg-white p-3 text-left text-ink sm:p-4 sm:grid-cols-[minmax(0,1fr)_120px_auto]">
+        <div><label for="nome">Nome ou ticker</label><input id="nome" placeholder="Ex.: MXRF11 ou Kinea Renda" required maxlength="80" minlength="2" autocomplete="off"></div>
+        <div><label for="tipo">Tipo de fundo</label><select id="tipo"><option value="">Todos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div>
+        <button class="primary" type="submit">Buscar fundo</button>
+      </form>
     </div>
     <svg aria-hidden="true" class="radar-art absolute -right-12 -bottom-28 w-100 sm:right-0 sm:w-120" viewBox="0 0 540 440" fill="none">
       <circle cx="330" cy="230" r="174"/><circle cx="330" cy="230" r="133"/><circle cx="330" cy="230" r="92"/><circle cx="330" cy="230" r="48"/>
@@ -36,32 +41,38 @@
   <nav class="mt-7 flex flex-wrap gap-1 border-b border-line" aria-label="Áreas da consulta">
     <button type="button" class="tab" data-page="fundos" aria-controls="painelFundos" aria-pressed="true">Fundos</button>
     <button type="button" class="tab" data-page="tesouro" aria-controls="painelTesouro" aria-pressed="false">Tesouro Direto</button>
+    <button type="button" class="tab" data-page="calculadora" aria-controls="painelCalculadora" aria-pressed="false">Calculadora IBS/CBS</button>
     <button type="button" class="tab" data-page="fontes" aria-controls="painelFontes" aria-pressed="false">Fontes e cobertura</button>
   </nav>
 
   <div id="painelFundos" class="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-    <section class="panel" aria-labelledby="buscaTitulo">
-      <div class="mb-5"><h2 id="buscaTitulo" class="section-title">Encontre um fundo</h2>
-        <p class="mt-1 text-sm text-muted">Busque na CVM pelo nome ou pelo ticker disponível no catálogo.</p></div>
-      <form id="busca" class="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_120px_auto]">
-        <div><label for="nome">Nome ou ticker</label><input id="nome" placeholder="Ex.: Maxi Renda" required maxlength="80" minlength="2" value="MXRF11" autocomplete="off"></div>
-        <div><label for="tipo">Tipo de fundo</label><select id="tipo"><option value="">Todos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div>
-        <button class="primary" type="submit">Buscar</button>
-      </form>
-      <div class="mt-4 flex flex-wrap items-center gap-2"><span class="text-sm text-muted">Teste com:</span><button id="exemploMxrf" class="shortcut" type="button">MXRF11</button></div>
+    <section id="buscaResultados" class="panel lg:col-span-2" aria-labelledby="buscaTitulo" hidden>
+      <h2 id="buscaTitulo" class="section-title">Resultados na CVM</h2>
       <p id="estadoBusca" class="feedback" role="status" aria-live="polite"></p>
       <div id="lista" class="divide-y divide-line" aria-label="Resultados da busca"></div>
     </section>
-    <aside id="guiaFundos" class="rounded-2xl border border-line bg-tint px-5 py-6 sm:p-7" aria-labelledby="guiaTitulo">
-      <span class="inline-block rounded-md bg-brand px-2.5 py-1 text-xs font-bold text-white">Como usar</span>
-      <h2 id="guiaTitulo" class="mt-3 text-xl font-bold tracking-tight">Do fundo ao custo da venda</h2>
-      <ol class="mt-4 space-y-3 text-sm text-muted">
-        <li class="flex gap-3"><span class="step">1</span><span>Busque e selecione um fundo no cadastro público.</span></li>
-        <li class="flex gap-3"><span class="step">2</span><span>Confira as taxas verificadas e os limites da análise de IBS/CBS.</span></li>
-        <li class="flex gap-3"><span class="step">3</span><span>No MXRF11, use valores fictícios para estimar o IR de uma venda em bolsa.</span></li>
-      </ol>
-    </aside>
-    <section id="perfil" class="panel" hidden aria-labelledby="nomeAtivo"><h2 id="nomeAtivo" class="section-title"></h2><div id="infoAtivo" class="mt-4 space-y-3"></div><ul id="fontesAtivo" class="mt-4 space-y-1 text-sm"></ul></section>
+    <section id="ativosDestaque" class="panel lg:col-span-2" aria-labelledby="destaquesTitulo">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h2 id="destaquesTitulo" class="section-title">Comece por um ativo</h2><p class="text-sm text-muted">Exemplos de consulta, não recomendações</p></div>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <button id="exemploMxrf" class="asset" type="button" data-featured="mxrf"><span class="asset-tag">FII</span><strong>Maxi Renda FII</strong><span class="asset-detail">MXRF11 • Histórico e simulação</span></button>
+        <button class="asset" type="button" data-featured="kinea"><span class="asset-tag">FII</span><strong>Kinea Renda Imobiliária</strong><span class="asset-detail">Cadastro e histórico público</span></button>
+        <button class="asset" type="button" data-featured="vennture"><span class="asset-tag">FIDC</span><strong>Vennture FIDC</strong><span class="asset-detail">Cadastro e histórico quando disponível</span></button>
+      </div>
+      <p id="estadoDestaques" class="feedback" role="status" aria-live="polite"></p>
+    </section>
+    <section id="perfil" class="panel lg:col-span-2" hidden aria-labelledby="nomeAtivo">
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+        <div><h2 id="nomeAtivo" class="section-title"></h2><div id="infoAtivo" class="mt-4 space-y-3"></div><ul id="fontesAtivo" class="mt-4 space-y-1 text-sm"></ul></div>
+        <figure class="min-w-0 rounded-xl border border-line bg-paper p-4 sm:p-5" aria-labelledby="historicoTitulo">
+          <figcaption id="historicoTitulo" class="text-lg font-bold">Histórico publicado</figcaption>
+          <p id="historicoTipo" class="mt-1 text-sm text-muted">Valor patrimonial por cota divulgado. Não é a cotação negociada em bolsa.</p>
+          <p id="estadoHistorico" class="feedback" role="status" aria-live="polite"></p>
+          <div id="graficoHistorico" class="mt-3" hidden></div>
+          <div id="resumoHistorico" class="mt-2 text-xs leading-relaxed text-muted"></div>
+          <ul id="fontesHistorico" class="mt-3 text-xs"></ul>
+        </figure>
+      </div>
+    </section>
     <section id="simulador" class="panel lg:col-span-2" hidden aria-labelledby="simTitulo">
       <h2 id="simTitulo" class="section-title">Simule uma venda em bolsa</h2>
       <p class="mt-1 mb-5 text-sm text-muted">Exemplo educativo de MXRF11 para pessoa física residente no Brasil. Não é uma apuração da DARF.</p>
@@ -79,7 +90,7 @@
   <section id="painelTesouro" class="panel mt-6" hidden aria-labelledby="tesouroTitulo">
     <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 id="tesouroTitulo" class="section-title">Títulos do Tesouro Direto</h2><p class="mt-1 max-w-xl text-sm text-muted">Taxas e preços unitários de compra do último dia publicado pelo Tesouro Nacional. Não são cotações em tempo real.</p></div><button id="atualizarTesouro" class="secondary" type="button">Consultar novamente</button></div>
     <p id="estadoTesouro" class="feedback" role="status" aria-live="polite"></p>
-    <div id="tabelaArea" class="overflow-x-auto" hidden>
+    <div id="tabelaArea" class="overflow-x-auto" tabindex="0" role="region" aria-label="Tabela de títulos com rolagem horizontal" hidden>
       <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
         <caption id="legendaTesouro" class="sr-only">Títulos publicados pelo Tesouro Nacional</caption>
         <thead class="border-b border-line bg-tint"><tr><th scope="col" class="p-3">Título</th><th scope="col" class="p-3">Vencimento</th><th scope="col" class="p-3 text-right">Taxa de compra</th><th scope="col" class="p-3 text-right">Preço unitário</th></tr></thead><tbody id="linhasTesouro"></tbody>
@@ -87,6 +98,24 @@
     </div>
     <p class="mt-3 text-xs text-muted">Nos papéis indexados, a taxa exibida não representa o retorno total. Valores não incluem custos ou tributos.</p>
     <a class="source-link mt-4 inline-block" href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">Ver base no Tesouro Transparente</a>
+  </section>
+
+  <section id="painelCalculadora" class="panel mt-6" hidden aria-labelledby="calcTitulo">
+    <h2 id="calcTitulo" class="section-title">Calculadora IBS/CBS</h2>
+    <p class="mt-2 max-w-2xl text-sm text-muted">Explore um exemplo de operação do regime regular da Receita Federal. É um cálculo distinto do IR sobre a venda de cotas de FII.</p>
+    <p class="mt-3 inline-block rounded-lg bg-tint px-3 py-2 text-sm text-ink"><strong>Exemplo hipotético:</strong> serviço educacional de R$ 1.200 em Porto Alegre, em 2027. As alíquotas do exemplo não são previsão para operações reais.</p>
+    <div class="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div>
+        <button type="button" id="executarCalc" class="primary">Calcular exemplo oficial</button>
+        <details id="entradaCalc" class="mt-4" hidden><summary class="cursor-pointer text-sm font-semibold text-brand">Ver os dados do exemplo</summary><pre id="payloadCalc" class="code-box mt-2 overflow-auto"></pre></details>
+        <p id="estadoCalculadora" class="feedback" role="status" aria-live="polite"></p>
+      </div>
+      <div id="resultadoCalc" class="rounded-xl border border-line bg-paper p-4" hidden aria-labelledby="resultadoCalcTitulo">
+        <h3 id="resultadoCalcTitulo" class="font-bold">Resultado do exemplo</h3><div id="numerosCalc" class="mt-3 grid gap-2 sm:grid-cols-2"></div><details id="detalheCalc" class="mt-3"><summary class="cursor-pointer text-sm font-semibold text-brand">Ver resposta técnica</summary><pre id="jsonCalc" class="code-box mt-2 overflow-auto"></pre></details>
+      </div>
+    </div>
+    <p class="mt-5 border-t border-line pt-4 text-xs text-muted">Não use dados pessoais nem trate o resultado de um exemplo como apuração fiscal.</p>
+    <a class="source-link mt-2 inline-block text-sm" href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular">Projeto da Receita Federal no GitHub</a>
   </section>
 
   <section id="painelFontes" class="panel mt-6" hidden aria-labelledby="fontesTitulo">

@@ -6,6 +6,8 @@ POC de consulta à reforma tributária do consumo (IBS/CBS), com foco em serviç
 - `GET /fundos/{cnpj}/reforma`: cadastro CVM + leitura documental da reforma. [Escopo e fontes](docs/fundos.md).
 - `GET /demo`: busca por nome, seleção e simulação de venda do MXRF11.
 - `GET /docs`: Swagger; inclui `GET /fundos/busca`, `GET /ativos/{ticker}` e `POST /simulacoes/venda-fii`.
+- `GET /fundos/{cnpj}/historico`: [gráfico de valor patrimonial por cota](docs/historico.md), com data do informe CVM.
+- `POST /rtc/regime-geral/demo`: [exemplo de IBS/CBS com a calculadora oficial](docs/rtc.md). Separado do IR de FII.
 - `GET /tesouro/titulos`: recorte datado do Tesouro Transparente.
 - `GET /carteiras/administradores`: cadastro público de administradores PJ pela CVM.
 - [Fontes de mercado e limites](docs/fontes-de-mercado.md).
