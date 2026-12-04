@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Como usar · Radar da Reforma</title><link rel="stylesheet" href="/assets/demo.css">
+<style>body{background:#f0f4f3;color:#142a34;font:1rem/1.55 system-ui,sans-serif;margin:0}main{max-width:760px;margin:auto;padding:24px 16px 56px}h1{font-size:clamp(2rem,6vw,3rem);margin:.55em 0 .3em;line-height:1.07}p,ol{margin:.6em 0}ol{padding-left:1.4em}li{margin:.4em 0}.panel{margin:16px 0}a{color:#075e55;text-decoration:underline;text-underline-offset:3px}code{color:#142a34;background:#e6efed;padding:.07rem .22rem;border-radius:.25rem}</style>
+</head><body><main>
+<a href="/demo">← Voltar à pesquisa</a>
+<h1>Como usar o Radar</h1>
+<p>Fundos, Tesouro Direto e reforma tributária em três consultas separadas.</p>
+<section class="panel"><h2 class="section-title">1. Pesquise um fundo</h2>
+<ol><li>Na home, digite <strong>MXR</strong>. Selecione <strong>MXRF11</strong> nas sugestões.</li>
+<li>Veja cadastro e taxas verificadas. O gráfico é de <strong>valor patrimonial por cota</strong>, com o mês informado à CVM. Não é preço de negociação nem retorno total.</li>
+<li>Para simular a venda do MXRF11, informe valor bruto, custo das cotas vendidas e despesas. O IR estimado incide sobre ganho positivo neste exemplo, sem apurar o imposto devido no mês.</li></ol>
+<a href="https://dados.cvm.gov.br/dataset/fii-doc-inf_mensal">Informe aberto da CVM</a>
+</section>
+<section class="panel"><h2 class="section-title">2. Explore o Tesouro e projete aportes</h2>
+<p>Filtre por título ou vencimento. A tabela mostra preços e taxas de compra da data-base informada, não cotações em tempo real nem garantia de oferta. A projeção usa uma <strong>taxa anual hipotética escolhida por você</strong> e contribuições no fim de cada mês. Não desconta IR, IOF, custódia ou efeito da inflação.</p>
+<a href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">Dados oficiais do Tesouro</a>
+</section>
+<section class="panel"><h2 class="section-title">3. Veja o motor oficial de IBS/CBS em ação</h2>
+<ol><li>Abra <strong>Calculadora IBS/CBS</strong> e clique em <strong>Calcular exemplo oficial</strong>.</li>
+<li>O Radar envia um serviço fictício de educação de R$ 1.200, com data, município, NBS, CST, classificação tributária e alíquotas nominais hipotéticas. O motor Java da Receita, publicado a partir do fork, faz a conta. O resultado não se aplica à venda de cotas, nem confirma alíquotas de 2027.</li>
+<li>Confira IBS, CBS e o status: execução neste momento, cache de uma resposta anterior ou reprodução de uma resposta oficial registrada.</li></ol>
+<p><a href="https://calculadora-rtc-regime-regular-beta.vercel.app/api/swagger-ui/index.html">Swagger do fork na Vercel</a> · <a href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/blob/main/docs/exemplos.md">Exemplos da Receita</a> · <a href="/docs">API do Radar</a></p>
+</section>
+<section class="panel"><h2 class="section-title">De onde vêm os dados</h2>
+<p>Cadastro e informes da CVM, preços e taxas publicados pelo Tesouro, motor da Receita para o exemplo de IBS/CBS. O Radar não coleta cotações no Hub da B3 nem no Google Finance. O coletor extrai títulos e datas de publicação apenas de páginas autorizadas da CVM e do Tesouro; não coleta cotações. <a href="/fontes/publicacoes">Ver metadados coletados</a>. Não envie dados pessoais ou informações de clientes.</p>
+</section>
+</main></body></html>

@@ -3,9 +3,13 @@
 O Radar chama **a calculadora oficial**, não reproduz as fórmulas. A demonstração é independente da simulação de venda de FII:
 
 - **Rota do Radar:** `POST /rtc/regime-geral/demo`, sem corpo ou com `{}`.
-- **Rota oficial chamada:** [`POST /servico/calculadora-consumo/api/calculadora/regime-geral`](https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/regime-geral), no ambiente público piloto da Receita. A raiz do serviço também é documentada na [configuração da edição offline](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/blob/354241487cc78173aa4836084b4a29c4da29d353/src/main/resources/application-offline.yml).
+- **Rota oficial de referência:** [`POST /servico/calculadora-consumo/api/calculadora/regime-geral`](https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/regime-geral), no ambiente público piloto da Receita. A raiz do serviço também é documentada na [configuração da edição offline](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/blob/354241487cc78173aa4836084b4a29c4da29d353/src/main/resources/application-offline.yml).
 - **Operação sintética fixa:** serviço de educação em Porto Alegre em 10/03/2027, base de R$ 1.200, NBS 122011200, CST 200 e cClassTrib 200028, adaptado do [exemplo do projeto oficial](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/blob/354241487cc78173aa4836084b4a29c4da29d353/docs/exemplos.md). As alíquotas nominais **hipotéticas** fornecidas são CBS 8,80%, IBS estadual 0,05% e IBS municipal 0,05%; não são uma previsão nem alíquotas oficiais para 2027.
 - **Saída capturada e verificada:** em 04/12/2026, HTTP 200, motor `1.7.3-a286b4b3`, base `V0074`, cabeçalho `x-warning-dados-simulados: 6`, item `calculoSimulado: true`. O motor retornou CBS **R$ 42,24** e IBS **R$ 0,48** exatamente para essas premissas. Imposto Seletivo não apareceu no retorno, portanto fica nulo, não presumido como zero. A memória oficial e os totais aparecem separados no payload.
+
+## Deploy do fork na Vercel
+
+A produção do Radar usa, via `RTC_ENGINE_URL` no servidor, o [fork público](https://github.com/Giuzntt/calculadora-rtc-regime-regular), publicado como um container Java com SQLite somente leitura na Vercel. [Swagger do motor hospedado](https://calculadora-rtc-regime-regular-beta.vercel.app/api/swagger-ui/index.html). Ele é uma instância do código aberto reimplantada para a demonstração, **não** o domínio oficial da Receita. O endpoint do piloto oficial permanece como padrão quando o operador não configura outra instância, e o snapshot de contingência continua sendo identificado como tal. O fork foi verificado com o mesmo payload, motor 1.7.3, base V0074, CBS de R$ 42,24 e IBS de R$ 0,48.
 
 ## Modos e segurança
 

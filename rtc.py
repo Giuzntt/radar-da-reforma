@@ -112,7 +112,7 @@ def _chamar_motor(base_url):
         method="POST",
         headers={"Content-Type": "application/json", "Accept": "application/json"},
     )
-    with build_opener(SemRedirect).open(req, timeout=6) as response:
+    with build_opener(SemRedirect).open(req, timeout=6 if base_url.rstrip("/") == BASE_OFICIAL else 25) as response:
         if response.headers.get_content_type() != "application/json":
             raise ValueError("Tipo de resposta inesperado")
         data = response.read(LIMITE_RESPOSTA + 1)

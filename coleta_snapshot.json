@@ -1,0 +1,25 @@
+{
+  "status": "coleta_html",
+  "metodo": "metadados_html_publicos",
+  "publicacoes": [
+    {
+      "fonte": "CVM",
+      "titulo": "FII: Documentos: Informe Mensal Estruturado",
+      "url": "https://dados.cvm.gov.br/dataset/fii-doc-inf_mensal",
+      "atualizado_em": "2026-11-30T11:01:31+00:00",
+      "coletado_em": "2026-12-04T23:45:06+00:00",
+      "licenca": "ODbL 1.0",
+      "url_licenca": "https://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    {
+      "fonte": "Tesouro Transparente",
+      "titulo": "Taxas dos Títulos Ofertados pelo Tesouro Direto",
+      "url": "https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto",
+      "atualizado_em": "2026-12-04T10:21:00+00:00",
+      "coletado_em": "2026-12-04T23:45:17+00:00",
+      "licenca": "ODbL 1.0",
+      "url_licenca": "https://opendatacommons.org/licenses/odbl/1-0/"
+    }
+  ],
+  "falhas": []
+}

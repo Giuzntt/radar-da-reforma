@@ -59,3 +59,13 @@
 .chart-fill {fill:#b6efd8;fill-opacity:.28}
 .chart-point {fill:#075e55;stroke:white;stroke-width:1.5}
 .chart-label {fill:#4b6068;font:14px system-ui,sans-serif}
+@layer components {
+  .search-input {@apply min-h-13 w-full rounded-full border border-line bg-white pr-4 pl-11 text-base shadow-sm placeholder:text-muted;}
+  .search-filter {@apply min-h-13 rounded-full px-3 text-sm;}
+  .search-submit {@apply min-h-13 rounded-full;}
+  .search-icon {@apply pointer-events-none absolute top-4 left-4 z-10 text-muted;}
+  .suggestions {@apply absolute inset-x-0 top-full z-30 mt-1.5 max-h-70 overflow-auto rounded-xl border border-line bg-white p-1.5 text-ink shadow-lg;}
+  .suggestion {@apply flex min-h-12 cursor-pointer flex-col justify-center rounded-md px-3 py-2 text-sm leading-tight;}
+  .suggestion[aria-selected=true], .suggestion:hover {@apply bg-tint;}
+}
+.search-home {min-height:15rem}

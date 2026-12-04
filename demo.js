@@ -6,7 +6,9 @@ const perc = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
 const panels = { fundos: "painelFundos", tesouro: "painelTesouro", fontes: "painelFontes", calculadora: "painelCalculadora" };
 const hosts = new Set(["fnet.bmfbovespa.com.br", "www.xpasset.com.br", "www.planalto.gov.br", "planalto.gov.br", "dados.cvm.gov.br", "www.tesourotransparente.gov.br"]);
 let selected = "", searchId = 0, profileId = 0, simulationId = 0, treasuryId = 0, managerId = 0;
-let treasuryRequested = false;
+let treasuryRequested = false, publicationsRequested = false;
+let treasuryData = null, projecaoId = 0;
+let suggestions = [], highlighted = -1, suggestId = 0, debounce, suggestionRequest;
 const examples = {
   mxrf: { nome: "Maxi Renda FII", cnpj: "97521225000125", ticker_verificado: "MXRF11" },
   kinea: { nome: "Kinea Renda Imobiliária", cnpj: "12005956000165" },
@@ -62,7 +64,9 @@ for (const tab of document.querySelectorAll("[data-page]")) {
     }
     for (const [key, id] of Object.entries(panels)) el(id).hidden = key !== page;
     el("busca").hidden = page !== "fundos";
+    dismissSuggestions();
     if (page === "tesouro" && !treasuryRequested) loadTreasury();
+    if (page === "fontes" && !publicationsRequested) loadPublications();
   });
 }
 
@@ -77,9 +81,88 @@ for (const button of document.querySelectorAll("[data-featured]")) {
   button.addEventListener("click", () => openProfile(examples[button.dataset.featured], "estadoDestaques"));
 }
 
+function dismissSuggestions() {
+  suggestId++;
+  clearTimeout(debounce);
+  suggestionRequest?.abort();
+  suggestions = []; highlighted = -1;
+  el("sugestoes").replaceChildren(); el("sugestoes").hidden = true;
+  el("nome").setAttribute("aria-expanded", "false");
+  el("nome").removeAttribute("aria-activedescendant");
+  message("sugestoesEstado", "");
+}
+
+function highlightSuggestion(index) {
+  if (!suggestions.length) return;
+  highlighted = index;
+  for (const [i, item] of [...el("sugestoes").children].entries()) item.setAttribute("aria-selected", String(i === index));
+  const next = el("sugestao-" + index);
+  el("nome").setAttribute("aria-activedescendant", next.id);
+  next.scrollIntoView?.({ block: "nearest" });
+}
+
+function chooseSuggestion(row) {
+  const label = row.ticker_verificado || row.nome;
+  if (label) el("nome").value = label;
+  dismissSuggestions();
+  searchId++;
+  el("lista").replaceChildren();
+  el("buscaResultados").hidden = false;
+  openProfile(row, "estadoBusca");
+}
+
+function queueSuggestions() {
+  dismissSuggestions();
+  const q = el("nome").value.trim();
+  if (q.length < 2) return;
+  const id = suggestId;
+  debounce = setTimeout(async () => {
+    suggestionRequest = new AbortController();
+    try {
+      const params = new URLSearchParams({ q, limite: "6" });
+      const data = await api("/fundos/sugestoes?" + params, { signal: suggestionRequest.signal });
+      if (id !== suggestId || el("nome") !== document.activeElement || q !== el("nome").value.trim()) return;
+      suggestions = Array.isArray(data.sugestoes) ? data.sugestoes.slice(0, 6) : [];
+      const filter = el("tipo").value;
+      if (filter) suggestions = suggestions.filter((row) => new RegExp("\\b" + filter + "\\b", "i").test(row.tipo_cvm || ""));
+      if (!suggestions.length) return;
+      for (const [i, row] of suggestions.entries()) {
+        const li = text(el("sugestoes"), "li", "", "suggestion");
+        li.id = "sugestao-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+        text(li, "strong", [row.ticker_verificado, row.nome].filter(Boolean).join(" • "), "font-bold");
+        text(li, "span", [row.tipo_cvm, row.cnpj, row.situacao].filter(Boolean).join(" • "), "mt-1 text-xs text-muted");
+        li.addEventListener("pointerdown", (e) => e.preventDefault());
+        li.addEventListener("mousedown", (e) => e.preventDefault());
+        li.addEventListener("click", () => chooseSuggestion(row));
+      }
+      el("sugestoes").hidden = false; el("nome").setAttribute("aria-expanded", "true");
+      message("sugestoesEstado", suggestions.length + " sugestões. Use as setas para navegar.");
+    } catch (err) {
+      if (id === suggestId && err.name !== "AbortError") message("sugestoesEstado", "Sugestões indisponíveis. Você ainda pode buscar pelo botão.");
+    }
+  }, 200);
+}
+
+el("nome").addEventListener("input", queueSuggestions);
+el("nome").addEventListener("focus", queueSuggestions);
+el("nome").addEventListener("blur", dismissSuggestions);
+el("tipo").addEventListener("change", dismissSuggestions);
+el("nome").addEventListener("keydown", (event) => {
+  if (event.key === "Escape") { if (!el("sugestoes").hidden) event.preventDefault(); dismissSuggestions(); return; }
+  if (!suggestions.length) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const next = highlighted < 0 ? (event.key === "ArrowUp" ? suggestions.length - 1 : 0) : (highlighted + (event.key === "ArrowDown" ? 1 : -1) + suggestions.length) % suggestions.length;
+    highlightSuggestion(next);
+  } else if (event.key === "Enter" && highlighted >= 0) {
+    event.preventDefault(); chooseSuggestion(suggestions[highlighted]);
+  }
+});
+
 el("busca").addEventListener("submit", async (event) => {
   event.preventDefault();
   const id = ++searchId;
+  dismissSuggestions();
   clearProfile(); el("lista").replaceChildren(); el("buscaResultados").hidden = false;
   const query = new URLSearchParams({ nome: el("nome").value.trim(), limite: "12" });
   if (el("tipo").value) query.set("tipo", el("tipo").value);
@@ -103,7 +186,7 @@ el("busca").addEventListener("submit", async (event) => {
   } catch (err) {
     if (id === searchId) message("estadoBusca", err.message);
   } finally {
-    if (id === searchId) submit.disabled = false;
+    submit.disabled = false;
   }
 });
 
@@ -139,7 +222,7 @@ async function openProfile(row, statusId = "estadoBusca") {
     el("perfil").hidden = false;
     el("simulador").hidden = selected !== "MXRF11";
     el("nomeAtivo").tabIndex = -1; el("nomeAtivo").focus({ preventScroll: true });
-    if (!window.matchMedia("(min-width: 1024px)").matches) el("perfil").scrollIntoView({ block: "start" });
+    el("perfil").scrollIntoView?.({ block: "start" });
     message(statusId, "Fundo selecionado.");
     loadHistory(row.cnpj, id);
   } catch (err) {
@@ -171,25 +254,56 @@ el("sim").addEventListener("submit", async (event) => {
   }
 });
 
+function fold(label) {
+  return String(label || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR").trim();
+}
+
+function bondType(bond) {
+  return String(bond.tipo || bond.titulo || "").trim();
+}
+
+function resetOptions(id, options, all) {
+  const field = el(id), current = field.value;
+  field.replaceChildren();
+  text(field, "option", all).value = "";
+  for (const v of options) text(field, "option", v).value = v;
+  if (options.includes(current)) field.value = current;
+}
+
+function renderTreasury() {
+  if (!treasuryData) return;
+  const { bonds, data } = treasuryData;
+  const q = fold(el("buscaTesouro").value), tipo = el("tipoTesouro").value, ano = el("anoTesouro").value;
+  const filtered = bonds.filter((b) => (!q || fold(b.titulo).includes(q)) && (!tipo || bondType(b) === tipo) && (!ano || String(b.vencimento).slice(0, 4) === ano));
+  const table = el("linhasTesouro");
+  table.replaceChildren();
+  message("estadoTesouro", "Data-base: " + date(data.data_base) + " • " + filtered.length + " de " + bonds.length + " título(s)" + (data.cache_desatualizado ? " • últimos dados em cache" : "") + (!filtered.length ? ". Nenhum título corresponde aos filtros." : ""));
+  for (const bond of filtered) {
+    const row = text(table, "tr", "", "border-b border-line");
+    text(row, "th", bond.titulo, "p-3 font-semibold").scope = "row";
+    text(row, "td", date(bond.vencimento), "p-3 text-muted");
+    text(row, "td", formatRate(bond.taxa_compra_aa), "p-3 text-right tabular-nums");
+    text(row, "td", formatBRL(bond.preco_compra_brl), "p-3 text-right tabular-nums");
+  }
+  el("tabelaArea").hidden = !filtered.length;
+}
+
 async function loadTreasury() {
   const id = ++treasuryId;
-  treasuryRequested = true;
+  treasuryRequested = true; treasuryData = null;
   el("atualizarTesouro").disabled = true;
-  el("tabelaArea").hidden = true; el("linhasTesouro").replaceChildren();
+  el("tabelaArea").hidden = true; el("filtrosTesouro").hidden = true; el("linhasTesouro").replaceChildren();
   message("estadoTesouro", "Consultando os títulos publicados pelo Tesouro Nacional…");
   try {
     const data = await api("/tesouro/titulos");
     if (id !== treasuryId) return;
     const bonds = Array.isArray(data.titulos) ? data.titulos : [];
-    message("estadoTesouro", bonds.length ? "Data-base: " + date(data.data_base) + " • " + bonds.length + " título(s)" + (data.cache_desatualizado ? " • últimos dados em cache" : "") : "Nenhum título disponível no último arquivo publicado.");
-    for (const bond of bonds) {
-      const row = text(el("linhasTesouro"), "tr", "", "border-b border-line");
-      text(row, "th", bond.titulo, "p-3 font-semibold").scope = "row";
-      text(row, "td", date(bond.vencimento), "p-3 text-muted");
-      text(row, "td", formatRate(bond.taxa_compra_aa), "p-3 text-right tabular-nums");
-      text(row, "td", formatBRL(bond.preco_compra_brl), "p-3 text-right tabular-nums");
-    }
-    el("tabelaArea").hidden = !bonds.length;
+    if (!bonds.length) { message("estadoTesouro", "Nenhum título disponível no último arquivo publicado."); return; }
+    treasuryData = { data, bonds };
+    resetOptions("tipoTesouro", [...new Set(bonds.map(bondType).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")), "Todos");
+    resetOptions("anoTesouro", [...new Set(bonds.map((b) => String(b.vencimento).slice(0, 4)).filter((v) => /^\d{4}$/.test(v)))].sort(), "Todos os anos");
+    el("filtrosTesouro").hidden = false;
+    renderTreasury();
   } catch (err) {
     if (id === treasuryId) message("estadoTesouro", err.message + " Use “Consultar novamente” para tentar outra vez.");
   } finally {
@@ -197,6 +311,67 @@ async function loadTreasury() {
   }
 }
 el("atualizarTesouro").addEventListener("click", loadTreasury);
+el("buscaTesouro").addEventListener("input", renderTreasury);
+el("tipoTesouro").addEventListener("change", renderTreasury);
+el("anoTesouro").addEventListener("change", renderTreasury);
+
+el("simTesouro").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const id = ++projecaoId;
+  const submit = event.currentTarget.querySelector('[type="submit"]');
+  const payload = { aporte_inicial: el("aporteInicial").value, reforco_mensal: el("reforcoMensal").value, meses: Number(el("mesesTesouro").value), taxa_aa: el("taxaTesouro").value };
+  el("metricasProjecao").replaceChildren(); el("linhasProjecao").replaceChildren(); el("caminhoProjecao").hidden = true;
+  if (!payload.taxa_aa || !Number.isInteger(payload.meses) || (!Number(payload.aporte_inicial) && !Number(payload.reforco_mensal))) {
+    message("estadoProjecao", "Informe uma taxa e pelo menos um aporte positivo."); return;
+  }
+  submit.disabled = true;
+  message("estadoProjecao", "Calculando a projeção hipotética…");
+  try {
+    const data = await api("/tesouro/simulacao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (id !== projecaoId) return;
+    for (const [key, label] of [["montante_bruto", "Montante bruto"], ["aportes_totais", "Total aportado"], ["ganho_bruto", "Ganho ou perda bruta"]]) {
+      const cell = text(el("metricasProjecao"), "div", label, "metric text-sm font-semibold text-muted");
+      text(cell, "strong", formatBRL(data[key]));
+    }
+    const path = Array.isArray(data.percurso) ? data.percurso.slice(0, 361) : [];
+    for (const row of path) {
+      const line = text(el("linhasProjecao"), "tr", "", "border-b border-line");
+      text(line, "th", String(row.mes), "p-2.5 font-semibold").scope = "row";
+      text(line, "td", formatBRL(row.saldo), "p-2.5 text-right tabular-nums");
+    }
+    el("caminhoProjecao").hidden = !path.length;
+    message("estadoProjecao", data.aviso || "Projeção bruta e hipotética. Não considera custos, tributos ou preço de mercado.");
+  } catch (err) {
+    if (id === projecaoId) message("estadoProjecao", err.message);
+  } finally {
+    if (id === projecaoId) submit.disabled = false;
+  }
+});
+
+async function loadPublications() {
+  publicationsRequested = true;
+  message("estadoPublicacoes", "Carregando as publicações verificadas…");
+  const list = el("publicacoes");
+  try {
+    const data = await api("/fontes/publicacoes");
+    const items = Array.isArray(data.publicacoes) ? data.publicacoes.slice(0, 12) : [];
+    if (!items.length) { message("estadoPublicacoes", "Nenhuma publicação disponível."); return; }
+    message("estadoPublicacoes", data.consulta_ao_vivo ? "Metadados dos catálogos oficiais." : "Captura verificada das fontes, não consultada ao vivo nesta visita.");
+    for (const row of items) {
+      const li = text(list, "li", "", "py-3");
+      let url;
+      try { url = new URL(row.url); } catch { /* Keep the public title without a link. */ }
+      const valid = url && url.protocol === "https:" && hosts.has(url.hostname);
+      const title = text(li, valid ? "a" : "strong", row.titulo || row.fonte || "Catálogo público", valid ? "source-link text-sm" : "text-sm");
+      if (valid) title.href = url.href;
+      const imported = row.coletado_em ? "Capturado em " + date(String(row.coletado_em).slice(0, 10)) : "";
+      const changed = row.atualizado_em ? "Atualizado na origem em " + date(String(row.atualizado_em).slice(0, 10)) : "";
+      text(li, "p", [row.fonte, changed, imported, row.licenca].filter(Boolean).join(" • "), "mt-1 text-xs text-muted");
+    }
+  } catch {
+    message("estadoPublicacoes", "Metadados indisponíveis nesta consulta. Os links oficiais continuam acima.");
+  }
+}
 
 el("buscaGestor")?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -335,7 +510,7 @@ el("executarCalc").addEventListener("click", async () => {
       return;
     }
     const version = data.versao_motor ? " • versão " + data.versao_motor : "";
-    const mode = { motor_online: "Calculado no motor oficial", cache_motor_online: "Resposta oficial online em cache", snapshot_motor_oficial: "Resultado previamente executado no motor oficial" };
+    const mode = { motor_online: data.origem_motor === "instancia_configurada" ? "Calculado pelo motor da Receita hospedado no fork" : "Calculado no motor oficial", cache_motor_online: "Resposta oficial online em cache", snapshot_motor_oficial: "Resultado previamente executado no motor oficial" };
     message("estadoCalculadora", (mode[data.modo] || "Exemplo oficial") + version + (data.aviso ? ". " + data.aviso : ""));
     const summaries = [["base_calculo", "Base de cálculo"], ["ibs", "IBS"], ["cbs", "CBS"], ["imposto_seletivo", "Imposto Seletivo"]];
     const resumo = data.resumo || {};

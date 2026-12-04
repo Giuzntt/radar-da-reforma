@@ -16,27 +16,26 @@
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" fill="none"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="4.5"/><path d="M14 14 22 6"/><circle cx="20.5" cy="7.5" r="1.3" fill="currentColor"/></svg></span>
       <span>Radar da Reforma</span>
     </a>
-    <a class="text-sm font-semibold text-brand hover:underline" href="/docs">Documentação da API</a>
+    <nav class="flex items-center gap-3 sm:gap-5" aria-label="Ajuda e documentação"><a class="text-sm font-semibold text-brand hover:underline" href="/como-usar">Como usar</a><a class="hidden text-sm text-muted hover:underline sm:inline" href="/docs">Documentação da API</a></nav>
   </div>
 </header>
 <main id="conteudo" class="mx-auto w-full max-w-7xl px-4 pt-6 pb-12 sm:px-8 sm:pt-9">
-  <section aria-labelledby="titulo" class="hero relative isolate overflow-hidden rounded-2xl px-5 py-8 text-white sm:px-10 sm:py-10">
+  <section aria-labelledby="titulo" class="search-home relative z-20 isolate rounded-2xl border border-line bg-white px-4 pt-10 pb-8 sm:px-10 sm:pt-15 sm:pb-10">
     <div class="relative z-10 mx-auto max-w-3xl text-center">
-      <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-white"><span class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true"></span> Consulta com dados públicos</p>
-      <h1 id="titulo" class="mx-auto max-w-2xl text-4xl leading-[1.04] font-bold tracking-tight sm:text-5xl lg:text-6xl">Pesquise fundos. Simule a venda.</h1>
-      <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg">Busque um ativo para ver os dados oficiais, o histórico publicado e as simulações disponíveis.</p>
-      <form id="busca" class="lookup mx-auto mt-7 grid max-w-2xl items-end gap-3 rounded-xl bg-white p-3 text-left text-ink sm:p-4 sm:grid-cols-[minmax(0,1fr)_120px_auto]">
-        <div><label for="nome">Nome ou ticker</label><input id="nome" placeholder="Ex.: MXRF11 ou Kinea Renda" required maxlength="80" minlength="2" autocomplete="off"></div>
-        <div><label for="tipo">Tipo de fundo</label><select id="tipo"><option value="">Todos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div>
-        <button class="primary" type="submit">Buscar fundo</button>
+      <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-tint px-3 py-1 text-xs font-semibold text-brand"><span class="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true"></span> Consulta com dados públicos</p>
+      <h1 id="titulo" class="mx-auto max-w-2xl text-4xl leading-[1.04] font-bold tracking-tight sm:text-5xl lg:text-6xl">O que você quer consultar?</h1>
+      <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg">Encontre um fundo por nome ou ticker. Veja os dados oficiais e as simulações disponíveis.</p>
+      <form id="busca" class="mx-auto mt-6 grid max-w-2xl items-start gap-2 text-left sm:grid-cols-[minmax(0,1fr)_126px_auto]">
+        <div class="search-field relative"><label for="nome" class="sr-only">Nome ou ticker</label>
+          <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.5 4.5"/></svg>
+          <input id="nome" class="search-input" placeholder="Nome ou ticker, ex.: MXR" required maxlength="80" minlength="2" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="sugestoes" enterkeyhint="search">
+          <ul id="sugestoes" class="suggestions" role="listbox" aria-label="Sugestões de fundos" hidden></ul>
+          <span id="sugestoesEstado" class="sr-only" role="status" aria-live="polite"></span>
+        </div>
+        <div><label for="tipo" class="sr-only">Tipo de fundo</label><select id="tipo" class="search-filter"><option value="">Todos os tipos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div>
+        <button class="primary search-submit" type="submit">Buscar fundo</button>
       </form>
     </div>
-    <svg aria-hidden="true" class="radar-art absolute -right-12 -bottom-28 w-100 sm:right-0 sm:w-120" viewBox="0 0 540 440" fill="none">
-      <circle cx="330" cy="230" r="174"/><circle cx="330" cy="230" r="133"/><circle cx="330" cy="230" r="92"/><circle cx="330" cy="230" r="48"/>
-      <path d="M330 56v348M156 230h348M207 107l246 246M207 353l246-246"/>
-      <path class="radar-beam" d="M330 230V56a174 174 0 0 1 132 61z"/><path class="radar-sweep" d="M330 230 462 117"/>
-      <circle class="radar-dot" cx="420" cy="153" r="5"/><circle class="radar-dot" cx="297" cy="292" r="4"/><circle class="radar-dot" cx="446" cy="282" r="3"/>
-    </svg>
   </section>
   <nav class="mt-7 flex flex-wrap gap-1 border-b border-line" aria-label="Áreas da consulta">
     <button type="button" class="tab" data-page="fundos" aria-controls="painelFundos" aria-pressed="true">Fundos</button>
@@ -89,6 +88,11 @@
 
   <section id="painelTesouro" class="panel mt-6" hidden aria-labelledby="tesouroTitulo">
     <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 id="tesouroTitulo" class="section-title">Títulos do Tesouro Direto</h2><p class="mt-1 max-w-xl text-sm text-muted">Taxas e preços unitários de compra do último dia publicado pelo Tesouro Nacional. Não são cotações em tempo real.</p></div><button id="atualizarTesouro" class="secondary" type="button">Consultar novamente</button></div>
+    <div id="filtrosTesouro" class="mt-5 grid items-end gap-3 sm:grid-cols-3" hidden>
+      <div><label for="buscaTesouro">Buscar título</label><input id="buscaTesouro" placeholder="Ex.: Selic ou IPCA" maxlength="80"></div>
+      <div><label for="tipoTesouro">Tipo</label><select id="tipoTesouro"><option value="">Todos</option></select></div>
+      <div><label for="anoTesouro">Vencimento</label><select id="anoTesouro"><option value="">Todos os anos</option></select></div>
+    </div>
     <p id="estadoTesouro" class="feedback" role="status" aria-live="polite"></p>
     <div id="tabelaArea" class="overflow-x-auto" tabindex="0" role="region" aria-label="Tabela de títulos com rolagem horizontal" hidden>
       <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
@@ -98,6 +102,25 @@
     </div>
     <p class="mt-3 text-xs text-muted">Nos papéis indexados, a taxa exibida não representa o retorno total. Valores não incluem custos ou tributos.</p>
     <a class="source-link mt-4 inline-block" href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">Ver base no Tesouro Transparente</a>
+    <div class="mt-7 border-t border-line pt-6" id="projecaoTesouro" aria-labelledby="simTesouroTitulo">
+      <h3 id="simTesouroTitulo" class="text-xl font-bold tracking-tight">Simule aportes mensais</h3>
+      <p class="mt-2 max-w-2xl text-sm text-muted">Use uma taxa anual hipotética de sua escolha. Ela não é preenchida pela cotação do Tesouro nem representa retorno garantido. Os reforços entram ao fim de cada mês.</p>
+      <form id="simTesouro" class="mt-4 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div><label for="aporteInicial">Aporte inicial (R$)</label><input id="aporteInicial" type="number" step="0.01" min="0" max="50000000" required value="1000"></div>
+        <div><label for="reforcoMensal">Reforço mensal (R$)</label><input id="reforcoMensal" type="number" step="0.01" min="0" max="50000000" required value="200"></div>
+        <div><label for="mesesTesouro">Prazo (meses)</label><input id="mesesTesouro" type="number" step="1" min="1" max="360" required value="24"></div>
+        <div><label for="taxaTesouro">Taxa hipotética (% a.a.)</label><input id="taxaTesouro" type="number" step="0.01" min="-50" max="100" required placeholder="Ex.: 10"></div>
+        <button class="primary sm:col-span-2 lg:col-span-1" type="submit">Projetar aportes</button>
+      </form>
+      <p id="estadoProjecao" class="feedback" role="status" aria-live="polite"></p>
+      <div id="metricasProjecao" class="mt-4 grid gap-3 sm:grid-cols-3"></div>
+      <details id="caminhoProjecao" class="mt-4" hidden>
+        <summary class="cursor-pointer text-sm font-semibold text-brand">Ver a evolução mensal</summary>
+        <div class="mt-2 max-h-64 overflow-auto rounded-lg border border-line" tabindex="0" role="region" aria-label="Evolução mensal com rolagem">
+          <table class="w-full border-collapse text-left text-sm"><thead class="sticky top-0 bg-tint"><tr><th scope="col" class="p-2.5">Mês</th><th scope="col" class="p-2.5 text-right">Saldo bruto estimado</th></tr></thead><tbody id="linhasProjecao"></tbody></table>
+        </div>
+      </details>
+    </div>
   </section>
 
   <section id="painelCalculadora" class="panel mt-6" hidden aria-labelledby="calcTitulo">
@@ -127,6 +150,12 @@
       <div class="source-row"><dt>Carteiras administradas</dt><dd>A CVM oferece o cadastro de administradores. Isso não inclui a carteira de cada cliente. <a class="source-link" href="https://dados.cvm.gov.br/dataset/adm_cart-cad">Cadastro de administradores</a></dd></div>
       <div class="source-row"><dt>Negociação na B3</dt><dd>O Radar não coleta automaticamente o Hub: a B3 destina a página à consulta informativa e veda a coleta automatizada. <a class="source-link" href="https://www.b3.com.br/pt_br/dados/hub-de-dados-publicos/">Consultar no site da B3</a></dd></div>
     </dl>
+    <div class="mt-6 border-t border-line pt-5">
+      <h3 class="text-lg font-bold">Publicações verificadas</h3>
+      <p class="mt-1 text-sm text-muted">Títulos e datas declaradas em catálogos públicos, numa captura datada. Não são novas cotações nem regras tributárias.</p>
+      <p id="estadoPublicacoes" class="feedback" role="status" aria-live="polite"></p>
+      <ul id="publicacoes" class="divide-y divide-line"></ul>
+    </div>
     <div class="mt-6 border-t border-line pt-5">
       <h3 class="text-lg font-bold">Consulte um administrador de carteiras</h3>
       <p class="mt-1 mb-4 text-sm text-muted">Busca pessoas jurídicas no cadastro público da CVM. Não mostra a carteira de cada investidor.</p>
