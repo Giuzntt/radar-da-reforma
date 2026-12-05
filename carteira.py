@@ -20,6 +20,8 @@ NOTA = ("O Radar não calcula IBS ou CBS sobre o valor aportado, a venda ou o re
         "O motor só simula a operação não financeira declarada no regime regular; "
         "administração, gestão e outros serviços financeiros exigem análise no regime próprio.")
 _SLOTS = BoundedSemaphore(2)
+# A primeira chamada pode pegar o container Java ainda iniciando.
+TIMEOUT_MOTOR_CARTEIRA = 40
 Dinheiro = Annotated[Decimal, Field(ge=0, le=50_000_000, max_digits=10, decimal_places=2)]
 Taxa = Annotated[Decimal, Field(ge=0, le=100, max_digits=7, decimal_places=4)]
 
@@ -93,7 +95,7 @@ def _enviar(s, bases):
     if not _SLOTS.acquire(blocking=False):
         raise OSError("Limite de consultas simultâneas")
     try:
-        resultado, versao, _, _ = _chamar_motor(base_url, entrada)
+        resultado, versao, _, _ = _chamar_motor(base_url, entrada, timeout=TIMEOUT_MOTOR_CARTEIRA)
         objetos = resultado["objetos"]
         if len(objetos) != len(bases) or {item["nObj"] for item in objetos} != {i for i, _ in bases}:
             raise ValueError("Itens divergentes no retorno")

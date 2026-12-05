@@ -57,6 +57,7 @@ def test_chama_fork_uma_vez_sem_enviar_dados_da_carteira_e_usa_a_saida():
     assert motor.call_count == 1
     base, payload = motor.call_args.args
     assert base == FORK
+    assert motor.call_args.kwargs["timeout"] == 40
     assert [Decimal(str(item["baseCalculo"])) for item in payload["itens"]] == [Decimal(1200), Decimal(600)]
     assert "MXRF11" not in str(payload) and "HGLG11" not in str(payload)
     assert "aporte" not in str(payload)

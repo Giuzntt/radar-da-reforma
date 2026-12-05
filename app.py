@@ -23,7 +23,7 @@ from brapi_fii import router as brapi_fii_router
 
 app = FastAPI(
     title="Radar da Reforma",
-    version="0.9.3",
+    version="0.9.4",
     description="POC informativa com corpus oficial curado. Não é orientação fiscal. Não envie dados pessoais.",
 )
 app.include_router(fundos_router)
@@ -80,7 +80,7 @@ def demo():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","versao":"0.9.3","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+    return {"status":"ok","versao":"0.9.4","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
 
 
 @app.get("/assets/demo.css", include_in_schema=False)

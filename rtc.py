@@ -105,14 +105,14 @@ def _versao(valor):
     return valor if isinstance(valor, str) and re.fullmatch(r"[a-zA-Z0-9._+:-]{1,60}", valor) else None
 
 
-def _chamar_motor(base_url, entrada=ENTRADA):
+def _chamar_motor(base_url, entrada=ENTRADA, *, timeout=None):
     req = Request(
         _url_motor(base_url),
         data=json.dumps(entrada, ensure_ascii=False).encode("utf-8"),
         method="POST",
         headers={"Content-Type": "application/json", "Accept": "application/json"},
     )
-    with build_opener(SemRedirect).open(req, timeout=6 if base_url.rstrip("/") == BASE_OFICIAL else 25) as response:
+    with build_opener(SemRedirect).open(req, timeout=timeout if timeout is not None else (6 if base_url.rstrip("/") == BASE_OFICIAL else 25)) as response:
         if response.headers.get_content_type() != "application/json":
             raise ValueError("Tipo de resposta inesperado")
         data = response.read(LIMITE_RESPOSTA + 1)
