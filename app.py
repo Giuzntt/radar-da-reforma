@@ -18,10 +18,11 @@ from rtc import router as rtc_router
 from descoberta import router as descoberta_router
 from projecao import router as projecao_router
 from coleta_publica import router as coleta_router
+from brapi_fii import router as brapi_fii_router
 
 app = FastAPI(
     title="Radar da Reforma",
-    version="0.9.0",
+    version="0.9.2",
     description="POC informativa com corpus oficial curado. Não é orientação fiscal. Não envie dados pessoais.",
 )
 app.include_router(fundos_router)
@@ -32,6 +33,7 @@ app.include_router(rtc_router)
 app.include_router(descoberta_router)
 app.include_router(projecao_router)
 app.include_router(coleta_router)
+app.include_router(brapi_fii_router)
 CORPUS = tuple(json.loads(line) for line in Path(__file__).with_name("corpus.jsonl").read_text(encoding="utf-8").splitlines() if line.strip())
 class Pergunta(BaseModel):
     pergunta: str = Field(min_length=3, max_length=800)
@@ -76,12 +78,17 @@ def demo():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","versao":"0.9.0","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+    return {"status":"ok","versao":"0.9.2","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
 
 
 @app.get("/assets/demo.css", include_in_schema=False)
 def demo_css():
     return FileResponse(Path(__file__).with_name("demo.css"), media_type="text/css")
+
+
+@app.get("/assets/chatbot.css", include_in_schema=False)
+def chatbot_css():
+    return FileResponse(Path(__file__).with_name("chatbot.css"), media_type="text/css")
 
 
 @app.get("/assets/demo.js", include_in_schema=False)

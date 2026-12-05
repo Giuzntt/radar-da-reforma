@@ -54,3 +54,16 @@ def test_sugestoes_respeitam_tipo_e_situacao():
         r=client.get("/fundos/sugestoes",params={"q":"MXR","tipo":"FII","somente_ativos":True}).json()
         assert r["sugestoes"][0]["ticker_verificado"]=="MXRF11"
         assert r["sugestoes"][0]["situacao"]=="Em Funcionamento Normal"
+
+
+def test_ticker_pelo_catalogo_e_descricao_pra_interface():
+    with patch("descoberta.obter_snapshot") as pedido_cvm:
+        for termo in ("mxr","MXRF","MXRF11"):
+            d=client.get("/fundos/sugestoes",params={"q":termo})
+            assert d.status_code == 200
+            assert d.json()["sugestoes"][0]["ticker_verificado"]=="MXRF11"
+            assert d.json()["sugestoes"][0]["tipo_rotulo"]=="Fundo imobiliário"
+        d=client.get("/fundos/sugestoes",params={"q":"HGL"})
+        assert d.json()["sugestoes"][0]["ticker_verificado"]=="HGLG11"
+        assert d.json()["sugestoes"][0]["cnpj"]=="11728688000147"
+        pedido_cvm.assert_not_called()

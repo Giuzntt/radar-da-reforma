@@ -5,19 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12336d">
 <title>Radar da Reforma | Consulta de investimentos</title>
+<script>
+(() => {
+  let chosen = "system";
+  try { const saved = localStorage.getItem("radar-theme"); if (["light", "dark", "system"].includes(saved)) chosen = saved; } catch {}
+  const root = document.documentElement;
+  const dark = chosen === "dark" || (chosen === "system" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+  root.dataset.theme = chosen;
+  root.classList.toggle("dark", Boolean(dark));
+  root.style.colorScheme = dark ? "dark" : "light";
+})();
+</script>
 <link rel="stylesheet" href="/assets/demo.css">
+<link rel="stylesheet" href="/assets/chatbot.css">
 <script src="/assets/enhancements.js" defer></script>
 <script src="/assets/demo.js" defer></script>
 </head>
 <body class="min-h-screen bg-paper text-ink antialiased">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="site-header border-b border-line bg-white">
-  <div class="header-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-8 sm:py-6">
+<header class="site-header border-b border-line bg-card">
+  <div class="header-inner mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 sm:px-8 sm:py-5">
     <a href="/demo" class="flex items-center gap-3 text-base font-bold tracking-tight no-underline sm:text-lg">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" fill="none"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="4.5"/><path d="M14 14 22 6"/><circle cx="20.5" cy="7.5" r="1.3" fill="currentColor"/></svg></span>
       <span>Radar da Reforma</span>
     </a>
-    <nav class="flex items-center gap-4 sm:gap-7" aria-label="Ajuda e documentação"><a class="header-help text-sm font-semibold text-brand" href="/como-usar">Como usar</a><a class="hidden text-sm text-muted hover:underline sm:inline" href="/docs">Documentação da API</a></nav>
+    <div class="header-actions">
+      <nav class="flex items-center gap-3 sm:gap-6" aria-label="Ajuda e documentação"><a class="header-help text-sm font-semibold text-brand" href="/como-usar">Como usar</a><a class="hidden text-sm text-muted hover:underline sm:inline" href="/docs">Documentação da API</a></nav>
+      <div><label for="temaInterface" class="sr-only">Tema da interface</label><select id="temaInterface" class="theme-control"><option value="system">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
+    </div>
   </div>
 </header>
 <main id="conteudo" class="mx-auto w-full max-w-7xl px-4 pt-6 pb-12 sm:px-8 sm:pt-9">
@@ -48,12 +63,15 @@
       <form id="busca" class="search-form grid items-start gap-2 text-left sm:grid-cols-[minmax(0,1fr)_140px_auto]">
         <div class="search-field relative"><label for="nome" class="sr-only">Nome ou ticker</label>
           <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.5 4.5"/></svg>
-          <input id="nome" class="search-input" placeholder="Nome ou ticker, ex.: MXR" required maxlength="80" minlength="2" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="sugestoes" enterkeyhint="search">
+          <span id="radar-shadcn-input" class="contents"><input data-slot="input" id="nome" name="nome" class="search-input" aria-describedby="buscaValidacao" placeholder="Nome ou ticker, ex.: MXR" required maxlength="80" minlength="2" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="sugestoes" enterkeyhint="search"></span>
+          <button id="limparBusca" class="search-clear" type="button" aria-label="Limpar busca" hidden>×</button>
           <ul id="sugestoes" class="suggestions" role="listbox" aria-label="Sugestões de fundos" hidden></ul>
           <span id="sugestoesEstado" class="sr-only" role="status" aria-live="polite"></span>
         </div>
         <div><label for="tipo" class="sr-only">Tipo de fundo</label><select id="tipo" class="search-filter"><option value="">Todos os tipos</option><option>FII</option><option>FIDC</option><option>FIAGRO</option><option>FIF</option><option>FIP</option></select></div>
         <button class="primary search-submit" type="submit">Buscar fundo</button>
+        <p id="buscaValidacao" class="search-validation" aria-live="polite" hidden></p>
+        <span id="radar-search-controller" hidden aria-hidden="true"></span>
       </form>
       <div id="atalhosBusca" class="quick-filters" aria-label="Filtrar por tipo de fundo"><span class="quick-caption">Tipo de fundo:</span>
         <button type="button" class="filter-chip" data-filter="" aria-pressed="true">Todos</button>
@@ -64,14 +82,17 @@
       </div>
     </div>
   </section>
-  <nav class="section-nav mt-6 flex flex-wrap items-center gap-1" data-motion-reveal aria-label="Áreas da consulta">
-    <button type="button" class="tab" data-page="fundos" aria-controls="painelFundos" aria-pressed="true">Fundos</button>
-    <button type="button" class="tab" data-page="tesouro" aria-controls="painelTesouro" aria-pressed="false">Tesouro Direto</button>
-    <button type="button" class="tab" data-page="calculadora" aria-controls="painelCalculadora" aria-pressed="false">Calculadora IBS/CBS</button>
-    <button type="button" class="tab" data-page="fontes" aria-controls="painelFontes" aria-pressed="false">Fontes e cobertura</button>
+  <nav class="section-nav mt-6" data-motion-reveal aria-label="Áreas da consulta">
+    <div id="radar-tabs-fallback" class="section-tabs" role="tablist" aria-label="Áreas da consulta">
+    <button id="tabFundos" type="button" role="tab" class="tab" data-page="fundos" aria-controls="painelFundos" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/></svg><span>Fundos</span></button>
+    <button id="tabTesouro" type="button" role="tab" class="tab" data-page="tesouro" aria-controls="painelTesouro" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-8-5-8 5Zm1 11h14M7 11v6m5-6v6m5-6v6"/></svg><span>Tesouro Direto</span></button>
+    <button id="tabCalculadora" type="button" role="tab" class="tab" data-page="calculadora" aria-controls="painelCalculadora" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg><span>Calculadora IBS/CBS</span></button>
+    <button id="tabFontes" type="button" role="tab" class="tab" data-page="fontes" aria-controls="painelFontes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l3 3v13H5V4h3Zm1 7h6m-6 4h6"/></svg><span>Fontes e cobertura</span></button>
+    </div>
+    <div id="radar-tabs" hidden></div>
   </nav>
 
-  <div id="painelFundos" class="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+  <div id="painelFundos" role="tabpanel" aria-labelledby="tabFundos" tabindex="0" class="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
     <section id="buscaResultados" class="panel lg:col-span-2" aria-labelledby="buscaTitulo" hidden>
       <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 id="buscaTitulo" class="section-title">Resultados na CVM</h2><p class="mt-1 text-sm text-muted">Selecione um registro para abrir o cadastro e o histórico.</p></div>
       <div id="opcoesResultados" class="result-options" hidden><label class="activity-option"><input id="apenasAtivos" type="checkbox"> Em funcionamento</label><div><label for="ordenarFundos" class="sr-only">Ordenação dos resultados</label><select id="ordenarFundos"><option value="relevancia">Mais relevantes</option><option value="nome">Nome de A a Z</option></select></div></div></div>
@@ -87,9 +108,30 @@
       </div>
       <p id="estadoDestaques" class="feedback" role="status" aria-live="polite"></p>
     </section>
+    <section id="painelMercadoFii" class="panel lg:col-span-2" hidden aria-labelledby="mercadoFiiTitulo">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="mercadoFiiTitulo" class="section-title">Mercado do FII</h2>
+          <p class="mt-1 max-w-2xl text-sm text-muted">Cotação e fechamentos de negociação. Esses valores não são o valor patrimonial por cota divulgado à CVM.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3"><a class="source-link text-sm" href="https://brapi.dev/">Fonte: brapi.dev</a><button id="irSimuladorMercado" type="button" class="secondary" aria-controls="simulador" hidden>Simular venda de MXRF11</button></div>
+      </div>
+      <p id="estadoMercadoFii" class="feedback" role="status" aria-live="polite"></p>
+      <div class="fii-market-grid mt-4" id="metricasMercadoFii" hidden></div>
+      <figure id="figFechamentosFii" class="chart-shell mt-5 rounded-xl border border-line bg-paper p-4 sm:p-5" hidden aria-labelledby="fechamentosTitulo">
+        <figcaption id="fechamentosTitulo" class="text-lg font-bold">Fechamentos diários</figcaption>
+        <p id="legendaFechamentosFii" class="mt-1 text-sm text-muted"></p>
+        <div id="graficoFechamentosFii" class="chart-shell mt-3" hidden></div>
+        <details id="listaFechamentosFii" class="mt-3 text-xs text-muted" hidden>
+          <summary class="source-link cursor-pointer">Ver fechamentos recentes</summary>
+          <ul id="linhasFechamentosFii" class="mt-2 space-y-1"></ul>
+        </details>
+      </figure>
+      <p id="avisoMercadoFii" class="mt-4 text-xs leading-relaxed text-muted"></p>
+    </section>
     <section id="perfil" class="panel lg:col-span-2" hidden aria-labelledby="nomeAtivo">
       <div class="grid gap-6 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-        <div><h2 id="nomeAtivo" class="section-title"></h2><div id="infoAtivo" class="mt-4 space-y-3"></div><ul id="fontesAtivo" class="mt-4 space-y-1 text-sm"></ul></div>
+        <div><h2 id="nomeAtivo" class="section-title"></h2><button id="irSimulador" type="button" class="secondary mt-3" aria-controls="simulador" hidden>Simular venda de MXRF11</button><div id="infoAtivo" class="mt-4 space-y-3"></div><ul id="fontesAtivo" class="mt-4 space-y-1 text-sm"></ul></div>
         <figure class="min-w-0 rounded-xl border border-line bg-paper p-4 sm:p-5" aria-labelledby="historicoTitulo">
           <figcaption id="historicoTitulo" class="text-lg font-bold">Histórico publicado</figcaption>
           <p id="historicoTipo" class="mt-1 text-sm text-muted">Valor patrimonial por cota divulgado. Não é a cotação negociada em bolsa.</p>
@@ -115,7 +157,7 @@
     </section>
   </div>
 
-  <section id="painelTesouro" class="panel mt-6" hidden aria-labelledby="tesouroTitulo">
+  <section id="painelTesouro" role="tabpanel" aria-labelledby="tabTesouro" tabindex="0" class="panel mt-6" hidden>
     <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 id="tesouroTitulo" class="section-title">Títulos do Tesouro Direto</h2><p class="mt-1 max-w-xl text-sm text-muted">Taxas e preços unitários de compra do último dia publicado pelo Tesouro Nacional. Não são cotações em tempo real.</p></div><button id="atualizarTesouro" class="secondary" type="button">Consultar novamente</button></div>
     <div id="filtrosTesouro" class="mt-5 grid items-end gap-3 sm:grid-cols-3" hidden>
       <div><label for="buscaTesouro">Buscar título</label><input id="buscaTesouro" placeholder="Ex.: Selic ou IPCA" maxlength="80"></div>
@@ -153,7 +195,7 @@
     </div>
   </section>
 
-  <section id="painelCalculadora" class="panel mt-6" hidden aria-labelledby="calcTitulo">
+  <section id="painelCalculadora" role="tabpanel" aria-labelledby="tabCalculadora" tabindex="0" class="panel mt-6" hidden>
     <h2 id="calcTitulo" class="section-title">Calculadora IBS/CBS</h2>
     <p class="mt-2 max-w-2xl text-sm text-muted">Explore um exemplo de operação do regime regular da Receita Federal. É um cálculo distinto do IR sobre a venda de cotas de FII.</p>
     <p class="mt-3 inline-block rounded-lg bg-tint px-3 py-2 text-sm text-ink"><strong>Exemplo hipotético:</strong> serviço educacional de R$ 1.200 em Porto Alegre, em 2027. As alíquotas do exemplo não são previsão para operações reais.</p>
@@ -171,7 +213,7 @@
     <a class="source-link mt-2 inline-block text-sm" href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular">Projeto da Receita Federal no GitHub</a>
   </section>
 
-  <section id="painelFontes" class="panel mt-6" hidden aria-labelledby="fontesTitulo">
+  <section id="painelFontes" role="tabpanel" aria-labelledby="tabFontes" tabindex="0" class="panel mt-6" hidden>
     <h2 id="fontesTitulo" class="section-title">O que cada fonte cobre</h2>
     <p class="mt-2 mb-5 max-w-2xl text-sm text-muted">Cadastro, documentos e negociação são coisas diferentes. Cada consulta usa a fonte adequada ao tipo de dado.</p>
     <dl class="divide-y divide-line">
@@ -195,5 +237,6 @@
   </section>
   <footer class="mt-8 border-t border-line pt-5 text-xs leading-relaxed text-muted">Prova de conceito. Não é recomendação de investimento nem orientação fiscal. Não envie dados pessoais.</footer>
 </main>
+<div id="radar-chat"></div>
 </body>
 </html>

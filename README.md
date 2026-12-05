@@ -31,12 +31,12 @@ A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem q
 
 ## Interface
 
-A demo pública usa Tailwind CSS compilado localmente (sem CDN). O banner usa React, Lottie e Motion; fundos e projeções usam ApexCharts com fallback legível. As animações respeitam a preferência de movimento reduzido. Para reconstruir os assets:
+A demo pública usa Tailwind CSS compilado localmente (sem CDN), componentes shadcn/ui sobre Radix e React Hook Form na pesquisa. O **Chat do Radar** consulta `POST /perguntar` em português, mostra as fontes usadas e sinaliza quando o recorte não sustenta uma resposta. O histórico é apenas da sessão na página; não há envio a um modelo externo nem aconselhamento tributário individual. O banner usa React, Lottie e Motion; fundos e projeções usam ApexCharts com fallback legível. As animações respeitam a preferência de movimento reduzido. Para reconstruir os assets:
 
     npm ci
     npm run build
 
-O CSS compilado `demo.css` é versionado. O bundle `enhancements.js` é gerado pelo build; a versão publicada empacota o bundle em gzip, sem exigir Node em runtime. O ApexCharts está fixado na [versão 3.54.1 (MIT)](https://github.com/apexcharts/apexcharts.js/blob/v3.54.1/LICENSE). Os dados não incluem cotação intradiária.
+O CSS compilado `demo.css` é versionado. O bundle `enhancements.js` é gerado pelo build; a versão publicada empacota o bundle em gzip, sem exigir Node em runtime. O ApexCharts está fixado na [versão 3.54.1 (MIT)](https://github.com/apexcharts/apexcharts.js/blob/v3.54.1/LICENSE). Dados da CVM e do Tesouro não são cotações intradiárias. A seção brapi informa data/hora do provedor quando houver, sem prometer tempo real.
 
 ## Busca rápida e educação financeira
 
@@ -44,3 +44,5 @@ O CSS compilado `demo.css` é versionado. O bundle `enhancements.js` é gerado p
 - `POST /tesouro/simulacao`: projeção bruta de aporte inicial e reforços mensais, com taxa anual **hipotética informada**; não usa a cotação como previsão nem apura tributos.
 - `GET /como-usar`: guia da pesquisa, da projeção e da calculadora IBS/CBS do fork.
 - `GET /fontes/publicacoes`: [coleta limitada de metadados públicos](docs/coleta-publica.md), com fonte e data.
+
+- `GET /mercado/fiis/{ticker}`: janela de histórico diário, cotação quando autorizada e indicadores para MXRF11/HGLG11, com origens e falhas separadas. Ver [brapi para FIIs](docs/brapi-fiis.md). Não coloque `BRAPI_TOKEN` no frontend ou no Git.

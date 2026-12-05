@@ -54,3 +54,11 @@ def test_busca_cnpj_e_prefixo_com_filtro_de_ativos():
         assert r["total"]==1 and r["resultados"][0]["ticker_verificado"]=="MXRF11"
         r=client.get("/fundos/busca",params={"nome":"Maxi Re","somente_ativos":True}).json()
         assert r["total"]==1 and r["resultados"][0]["cnpj"]==CNPJ
+
+
+def test_hglg11_nao_herda_taxas_e_simulacao_do_mxrf11():
+    with patch("ativos.consultar",return_value={"registros_cvm":[]}):
+        r=client.get("/ativos/HGLG11")
+    assert r.status_code==200 and r.json()["taxas"] is None
+    assert r.json()["ativo"]["cnpj"]=="11728688000147"
+    assert client.post("/simulacoes/venda-fii",json=INPUT|{"ticker":"HGLG11"}).status_code==422
