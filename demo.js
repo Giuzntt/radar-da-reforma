@@ -3,7 +3,7 @@
 const el = (id) => document.getElementById(id);
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const perc = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
-const panels = { fundos: "painelFundos", tesouro: "painelTesouro", fontes: "painelFontes", calculadora: "painelCalculadora" };
+const panels = { carteira: "painelCarteira", fundos: "painelFundos", tesouro: "painelTesouro", fontes: "painelFontes", calculadora: "painelCalculadora" };
 const hosts = new Set(["fnet.bmfbovespa.com.br", "www.xpasset.com.br", "www.planalto.gov.br", "planalto.gov.br", "dados.cvm.gov.br", "www.tesourotransparente.gov.br"]);
 let selected = "", searchId = 0, profileId = 0, simulationId = 0, treasuryId = 0, managerId = 0;
 let treasuryRequested = false, publicationsRequested = false;
@@ -115,6 +115,7 @@ function switchSection(page) {
   el("atalhosBusca").hidden = page !== "fundos";
   el("busca").parentElement.hidden = page !== "fundos";
   dismissSuggestions();
+  el("radar-tabs")?.dispatchEvent(new CustomEvent("radar:section-active", {detail: {page}}));
   if (page === "tesouro" && !treasuryRequested) loadTreasury();
   if (page === "fontes" && !publicationsRequested) loadPublications();
 }
@@ -123,6 +124,7 @@ el("radar-tabs")?.addEventListener("radar:section", (event) => switchSection(eve
 
 
 function clearProfile() {
+  portfolioCandidate = null;
   selected = ""; profileId++; simulationId++;
   marketRequest?.abort(); resetMarket();
   el("perfil").hidden = true;
@@ -335,6 +337,10 @@ async function openProfile(row, statusId = "estadoBusca") {
     text(info, "p", data.reforma.prestador.resumo, "text-sm leading-relaxed text-muted");
     source(sources, "Cadastro na CVM", data.cadastro.fonte);
     source(sources, "LC 214: regras de enquadramento do fundo", data.reforma.fundo.fonte);
+    const officialLabel = row.ticker_verificado || String(row.nome || "").replace(/[^\p{L}\p{N} .()&/+\-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 64);
+    portfolioCandidate = officialLabel || null;
+    el("adicionarCarteira").hidden = !portfolioCandidate;
+    el("adicionarCarteiraMercado").hidden = !portfolioCandidate;
     el("perfil").hidden = false;
     el("simulador").hidden = selected !== "MXRF11";
     el("irSimulador").hidden = selected !== "MXRF11"; el("irSimuladorMercado").hidden = selected !== "MXRF11";
@@ -756,7 +762,7 @@ function drawProjection(raw, payload) {
 }
 
 function resetMarket() {
-  el("painelMercadoFii").hidden = true; el("irSimuladorMercado").hidden = true;
+  el("painelMercadoFii").hidden = true; el("irSimuladorMercado").hidden = true; el("adicionarCarteiraMercado").hidden = true;
   el("metricasMercadoFii").hidden = true;
   el("metricasMercadoFii").replaceChildren();
   el("figFechamentosFii").hidden = true;
@@ -863,3 +869,194 @@ function renderMarket(data, connectionFailed = false) {
   if (cached) notes.push("Parte dos dados veio de um cache anterior.");
   message("avisoMercadoFii", notes.join(" "));
 }
+
+let portfolioCandidate = null, portfolioId = 0;
+const carteiraForm = el("formCarteira");
+const carteiraAssets = el("ativosCarteira");
+const serviceFields = el("carteiraServico");
+const serviceToggle = el("carteiraComServico");
+const portfolioSubmit = el("simularCarteira");
+
+function updatePortfolio() {
+  let total = 0;
+  const months = Number(el("mesesCarteira").value);
+  for (const row of carteiraAssets.children) {
+    const centavos = (field) => Math.round(Number(field.value || 0) * 100);
+    total += centavos(row.querySelector(".portfolio-initial")) + months * centavos(row.querySelector(".portfolio-monthly"));
+  }
+  el("totalCarteira").textContent = formatBRL(total / 100);
+  el("carteiraVazia").hidden = carteiraAssets.children.length > 0;
+  portfolioSubmit.disabled = !carteiraAssets.children.length;
+}
+
+function invalidatePortfolio() {
+  ++portfolioId;
+  el("resultadoCarteira").hidden = true;
+  message("estadoCarteira", "");
+  updatePortfolio();
+}
+
+function syncServiceFields() {
+  const enabled = serviceToggle.checked;
+  serviceFields.hidden = !enabled;
+  for (const field of serviceFields.querySelectorAll("input,select")) {
+    field.disabled = !enabled;
+    field.required = enabled;
+  }
+  for (const label of carteiraAssets.querySelectorAll(".portfolio-service")) {
+    label.hidden = !enabled;
+    label.querySelector("input").disabled = !enabled;
+  }
+}
+
+function addPortfolioAsset(name) {
+  if (!/^[\p{L}\p{N} .()&/+\-]{1,64}$/u.test(name)) {
+    message("estadoCarteira", "Informe um identificador público de até 64 caracteres, sem dados pessoais.");
+    return;
+  }
+  const existing = [...carteiraAssets.children].find((row) => row.dataset.name.toLocaleUpperCase("pt-BR") === name.toLocaleUpperCase("pt-BR"));
+  if (existing) {
+    existing.querySelector("input").focus();
+    message("estadoCarteira", "Esse ativo já está na carteira.");
+    return;
+  }
+  if (carteiraAssets.children.length >= 8) {
+    message("estadoCarteira", "A POC aceita até oito ativos.");
+    return;
+  }
+  const row = text(carteiraAssets, "div", "", "portfolio-row");
+  row.dataset.name = name;
+  text(row, "strong", name, "break-words");
+  function money(label, key, value, className = "") {
+    const fieldLabel = text(row, "label", label + " (R$)", className);
+    const field = text(fieldLabel, "input", "", key);
+    field.type = "number"; field.min = "0"; field.max = "50000000"; field.step = "0.01"; field.value = value;
+    field.setAttribute("aria-label", label + " de " + name + " em reais");
+    return field;
+  }
+  const initial = money("Aporte inicial", "portfolio-initial", "0");
+  money("Reforço mensal", "portfolio-monthly", "0");
+  money("Base do serviço", "portfolio-base", "", "portfolio-service");
+  const remove = text(row, "button", "Remover", "secondary");
+  remove.type = "button"; remove.setAttribute("aria-label", "Remover " + name);
+  remove.addEventListener("click", () => { row.remove(); invalidatePortfolio(); el("nomeManualCarteira").focus(); });
+  syncServiceFields(); invalidatePortfolio();
+  initial.focus();
+  message("estadoCarteira", name + " foi adicionado. Informe o valor do aporte inicial ou mensal.");
+}
+
+function addSelectedPortfolioAsset() {
+  if (!portfolioCandidate) return;
+  switchSection("carteira");
+  addPortfolioAsset(portfolioCandidate);
+  el("painelCarteira").scrollIntoView?.({ block: "start" });
+}
+el("adicionarCarteira").addEventListener("click", addSelectedPortfolioAsset);
+el("adicionarCarteiraMercado").addEventListener("click", addSelectedPortfolioAsset);
+
+el("abrirCarteiraTesouro").addEventListener("click", () => {
+  switchSection("carteira");
+  el("painelCarteira").focus();
+});
+el("buscarParaCarteira").addEventListener("click", () => {
+  switchSection("fundos");
+  el("nome").focus();
+  el("busca").scrollIntoView?.({ block: "center" });
+});
+
+function addManualPortfolioAsset() {
+  const input = el("nomeManualCarteira");
+  const name = input.value.trim().replace(/\s+/g, " ");
+  if (name) addPortfolioAsset(name);
+  else { input.focus(); message("estadoCarteira", "Digite um identificador público."); }
+}
+
+el("incluirManualCarteira").addEventListener("click", addManualPortfolioAsset);
+el("nomeManualCarteira").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); addManualPortfolioAsset(); }
+});
+serviceToggle.addEventListener("change", syncServiceFields);
+carteiraForm.addEventListener("input", (event) => {
+  if (event.target !== el("nomeManualCarteira")) invalidatePortfolio();
+});
+syncServiceFields();
+
+carteiraForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const id = ++portfolioId;
+  const get = (name) => carteiraForm.elements.namedItem(name);
+  const enabled = serviceToggle.checked;
+  const payload = {
+    meses: Number(el("mesesCarteira").value),
+    ativos: [...carteiraAssets.children].map((row) => ({
+      nome: row.dataset.name,
+      aporte_inicial: row.querySelector(".portfolio-initial").value || "0",
+      reforco_mensal: row.querySelector(".portfolio-monthly").value || "0",
+      base_servico: enabled && Number(row.querySelector(".portfolio-base").value) > 0 ? row.querySelector(".portfolio-base").value : null,
+    })),
+    servico: enabled ? {
+      regime_regular_confirmado: get("confirmado").checked,
+      data: get("data").value, municipio: Number(get("municipio").value), uf: get("uf").value, nbs: get("nbs").value,
+      cst: get("cst").value, cclass_trib: get("classe").value, cbs: get("cbs").value,
+      ibs_estadual: get("estado").value, ibs_municipal: get("local").value,
+    } : null,
+  };
+  el("resultadoCarteira").hidden = true;
+  if (!payload.ativos.some((asset) => Number(asset.aporte_inicial) || Number(asset.reforco_mensal))) {
+    message("estadoCarteira", "Informe ao menos um aporte inicial ou mensal."); return;
+  }
+  if (enabled && !payload.ativos.some((asset) => asset.base_servico !== null)) {
+    message("estadoCarteira", "Informe uma base positiva do serviço em ao menos uma linha."); return;
+  }
+  portfolioSubmit.disabled = true;
+  message("estadoCarteira", "Simulando o cenário…");
+  try {
+    const data = await api("/carteiras/simulacao", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    if (id !== portfolioId) return;
+    const taxes = data.tributos || {};
+    const statuses = {
+      nao_simulado: "Não se aplica sem serviço informado.",
+      calculado: "Calculado para o serviço informado, não para os aportes.",
+      motor_indisponivel: "Indisponível: o motor não retornou um cálculo.",
+      rejeitado_pelo_motor: "Indisponível: o motor rejeitou o cenário informado.",
+    };
+    const canShow = taxes.status === "calculado";
+    const metrics = el("carteiraMetricas");
+    const card = (title, value) => text(text(metrics, "div", title, "metric text-sm text-muted"), "strong", value);
+    const taxValue = (value) => value == null ? "Indisponível" : formatBRL(value);
+    metrics.replaceChildren();
+    card("Principal aportado", formatBRL(data.aportes_totais));
+    card("CBS sobre o serviço", canShow ? taxValue(taxes.cbs) : enabled ? "Indisponível" : "Não se aplica");
+    card("IBS sobre o serviço", canShow ? taxValue(taxes.ibs) : enabled ? "Indisponível" : "Não se aplica");
+    const rows = el("carteiraLinhas");
+    rows.replaceChildren();
+    const list = text(rows, "ul", "", "grid gap-2");
+    for (const item of data.linhas || []) {
+      const line = text(list, "li", "", "rounded-lg border border-line bg-card p-3 text-sm");
+      text(line, "strong", item.nome);
+      text(line, "p", "Aportes: " + formatBRL(item.total_aportes), "text-muted");
+      if (item.base_servico != null && Number(item.base_servico) > 0) {
+        text(line, "p", "Base separada: " + formatBRL(item.base_servico) + " · CBS: " + (canShow ? taxValue(item.cbs) : "Indisponível") + " · IBS: " + (canShow ? taxValue(item.ibs) : "Indisponível"), "text-muted");
+      }
+    }
+    message("carteiraAviso", [statuses[taxes.status], data.aviso].filter(Boolean).join(" "));
+    const sources = el("carteiraFonte");
+    sources.replaceChildren();
+    if (canShow && /^https:\/\//.test(taxes.fonte || "")) {
+      try {
+        const url = new URL(taxes.fonte);
+        if (["github.com", "www.gov.br", "piloto-cbs.tributos.gov.br"].includes(url.hostname)) {
+          text(text(sources, "li", ""), "a", "Motor da Receita Federal, executado pelo fork do projeto", "source-link").href = url.href;
+        }
+      } catch { /* No unverified link. */ }
+    }
+    if (data.fonte_legal) source(sources, "Lei Complementar nº 214/2025", data.fonte_legal);
+    if (canShow && taxes.versao_motor) text(sources, "li", "Versão do motor: " + taxes.versao_motor, "text-muted");
+    el("resultadoCarteira").hidden = false;
+    message("estadoCarteira", "Simulação concluída.");
+  } catch {
+    if (id === portfolioId) message("estadoCarteira", "Não foi possível simular. Confira os dados informados e tente novamente.");
+  } finally {
+    if (id === portfolioId) updatePortfolio();
+  }
+});

@@ -85,6 +85,7 @@
   <nav class="section-nav mt-6" data-motion-reveal aria-label="Áreas da consulta">
     <div id="radar-tabs-fallback" class="section-tabs" role="tablist" aria-label="Áreas da consulta">
     <button id="tabFundos" type="button" role="tab" class="tab" data-page="fundos" aria-controls="painelFundos" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/></svg><span>Fundos</span></button>
+    <button id="tabCarteira" type="button" role="tab" class="tab" data-page="carteira" aria-controls="painelCarteira" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2m-13 5h18"/></svg><span>Carteira</span></button>
     <button id="tabTesouro" type="button" role="tab" class="tab" data-page="tesouro" aria-controls="painelTesouro" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-8-5-8 5Zm1 11h14M7 11v6m5-6v6m5-6v6"/></svg><span>Tesouro Direto</span></button>
     <button id="tabCalculadora" type="button" role="tab" class="tab" data-page="calculadora" aria-controls="painelCalculadora" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg><span>Calculadora IBS/CBS</span></button>
     <button id="tabFontes" type="button" role="tab" class="tab" data-page="fontes" aria-controls="painelFontes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l3 3v13H5V4h3Zm1 7h6m-6 4h6"/></svg><span>Fontes e cobertura</span></button>
@@ -114,7 +115,7 @@
           <h2 id="mercadoFiiTitulo" class="section-title">Mercado do FII</h2>
           <p class="mt-1 max-w-2xl text-sm text-muted">Cotação e fechamentos de negociação. Esses valores não são o valor patrimonial por cota divulgado à CVM.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3"><a class="source-link text-sm" href="https://brapi.dev/">Fonte: brapi.dev</a><button id="irSimuladorMercado" type="button" class="secondary" aria-controls="simulador" hidden>Simular venda de MXRF11</button></div>
+        <div class="flex flex-wrap items-center gap-3"><a class="source-link text-sm" href="https://brapi.dev/">Fonte: brapi.dev</a><button id="irSimuladorMercado" type="button" class="secondary" aria-controls="simulador" hidden>Simular venda de MXRF11</button><button id="adicionarCarteiraMercado" type="button" class="primary" hidden>Adicionar à carteira</button></div>
       </div>
       <p id="estadoMercadoFii" class="feedback" role="status" aria-live="polite"></p>
       <div class="fii-market-grid mt-4" id="metricasMercadoFii" hidden></div>
@@ -131,7 +132,7 @@
     </section>
     <section id="perfil" class="panel lg:col-span-2" hidden aria-labelledby="nomeAtivo">
       <div class="grid gap-6 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-        <div><h2 id="nomeAtivo" class="section-title"></h2><button id="irSimulador" type="button" class="secondary mt-3" aria-controls="simulador" hidden>Simular venda de MXRF11</button><div id="infoAtivo" class="mt-4 space-y-3"></div><ul id="fontesAtivo" class="mt-4 space-y-1 text-sm"></ul></div>
+        <div><h2 id="nomeAtivo" class="section-title"></h2><button id="irSimulador" type="button" class="secondary mt-3" aria-controls="simulador" hidden>Simular venda de MXRF11</button><button id="adicionarCarteira" type="button" class="primary mt-3">Adicionar à carteira</button><div id="infoAtivo" class="mt-4 space-y-3"></div><ul id="fontesAtivo" class="mt-4 space-y-1 text-sm"></ul></div>
         <figure class="min-w-0 rounded-xl border border-line bg-paper p-4 sm:p-5" aria-labelledby="historicoTitulo">
           <figcaption id="historicoTitulo" class="text-lg font-bold">Histórico publicado</figcaption>
           <p id="historicoTipo" class="mt-1 text-sm text-muted">Valor patrimonial por cota divulgado. Não é a cotação negociada em bolsa.</p>
@@ -157,6 +158,56 @@
     </section>
   </div>
 
+  <section id="painelCarteira" role="tabpanel" aria-labelledby="tabCarteira" tabindex="0" class="panel mt-6" hidden>
+    <div class="portfolio-header">
+      <div><p class="portfolio-kicker">Simulação educacional</p><h2 id="carteiraTitulo" class="section-title">Monte sua carteira</h2>
+      <p class="mt-2 max-w-xl text-sm text-muted">Compare aportes em fundos selecionados e simule, separadamente, uma cobrança hipotética de serviço. A simulação não usa o ticker para determinar impostos.</p></div>
+      <button id="buscarParaCarteira" class="secondary" type="button">Buscar mais fundos</button>
+    </div>
+    <form id="formCarteira" class="mt-5 grid gap-5">
+      <section class="portfolio-group" aria-labelledby="carteiraAportesTitulo">
+        <div class="portfolio-header"><div><h3 id="carteiraAportesTitulo" class="font-bold">Aportes planejados</h3>
+        <p class="text-sm text-muted">Abra um fundo participante na busca e selecione “Adicionar à carteira”.</p></div>
+        <div><span class="block text-xs text-muted">Total dos aportes</span><output id="totalCarteira" class="text-lg font-bold">R$ 0,00</output></div></div>
+        <div class="portfolio-fields mt-3"><label>Período (meses)<input id="mesesCarteira" required type="number" min="1" max="360" value="12"></label></div>
+        <div class="portfolio-add mt-3"><label for="nomeManualCarteira">Identificador público (opcional)<input id="nomeManualCarteira" maxlength="64" placeholder="Ex.: HGLG11"></label><button id="incluirManualCarteira" class="secondary" type="button">Adicionar manualmente</button></div>
+        <div id="ativosCarteira" class="mt-3 grid gap-2"></div>
+        <p id="carteiraVazia" class="mt-3 text-sm text-muted">Nenhum ativo adicionado.</p>
+      </section>
+      <fieldset class="portfolio-group">
+        <legend class="px-1 font-bold">Serviço não financeiro cobrado à parte, no regime regular</legend>
+        <label class="portfolio-check"><input id="carteiraComServico" type="checkbox" aria-controls="carteiraServico"> Incluir exemplo hipotético de cobrança</label>
+        <p class="mb-3 text-sm text-muted">Informe em cada linha o valor único do serviço faturado à parte. Não use o aporte, o preço da cota ou uma taxa divulgada pelo fundo como base automática.</p>
+        <div id="carteiraServico" hidden>
+          <label class="portfolio-check"><input name="confirmado" type="checkbox"> Confirmo que o serviço é não financeiro e está no regime regular</label>
+          <div class="portfolio-fields">
+            <label>Data da operação<input name="data" type="date"></label>
+            <label>NBS (9 dígitos)<input name="nbs" inputmode="numeric" maxlength="9" pattern="[0-9]{9}"></label>
+            <label>CST (3 dígitos)<input name="cst" inputmode="numeric" maxlength="3" pattern="[0-9]{3}"></label>
+            <label>cClassTrib (6 dígitos)<input name="classe" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"></label>
+            <label>Município, código IBGE (7 dígitos)<input name="municipio" inputmode="numeric" maxlength="7" pattern="[0-9]{7}"></label>
+            <label>UF<select name="uf"><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label>
+          </div>
+          <p class="mt-3 mb-2 text-sm font-bold">Alíquotas nominais hipotéticas</p>
+          <div class="portfolio-fields">
+            <label>CBS (%)<input name="cbs" type="number" min="0" max="100" step="0.0001"></label>
+            <label>IBS estadual (%)<input name="estado" type="number" min="0" max="100" step="0.0001"></label>
+            <label>IBS municipal (%)<input name="local" type="number" min="0" max="100" step="0.0001"></label>
+          </div>
+        </div>
+      </fieldset>
+      <div><button id="simularCarteira" class="primary" type="submit" disabled>Simular cenário</button>
+      <p id="estadoCarteira" class="feedback" role="status" aria-live="polite"></p></div>
+    </form>
+    <section id="resultadoCarteira" class="portfolio-group mt-5" aria-labelledby="carteiraResultadoTitulo" hidden>
+      <h3 id="carteiraResultadoTitulo" class="font-bold">Resultado da simulação</h3>
+      <div id="carteiraMetricas" class="mt-3 grid gap-2 sm:grid-cols-3"></div>
+      <div id="carteiraLinhas" class="mt-3"></div>
+      <p id="carteiraAviso" class="mt-3 text-sm text-muted"></p>
+      <ul id="carteiraFonte" class="mt-2 text-sm"></ul>
+    </section>
+  </section>
+
   <section id="painelTesouro" role="tabpanel" aria-labelledby="tabTesouro" tabindex="0" class="panel mt-6" hidden>
     <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 id="tesouroTitulo" class="section-title">Títulos do Tesouro Direto</h2><p class="mt-1 max-w-xl text-sm text-muted">Taxas e preços unitários de compra do último dia publicado pelo Tesouro Nacional. Não são cotações em tempo real.</p></div><button id="atualizarTesouro" class="secondary" type="button">Consultar novamente</button></div>
     <div id="filtrosTesouro" class="mt-5 grid items-end gap-3 sm:grid-cols-3" hidden>
@@ -176,6 +227,7 @@
     <div class="mt-7 border-t border-line pt-6" id="projecaoTesouro" aria-labelledby="simTesouroTitulo">
       <h3 id="simTesouroTitulo" class="text-xl font-bold tracking-tight">Simule aportes mensais</h3>
       <p class="mt-2 max-w-2xl text-sm text-muted">Use uma taxa anual hipotética de sua escolha. Ela não é preenchida pela cotação do Tesouro nem representa retorno garantido. Os reforços entram ao fim de cada mês.</p>
+      <p class="mt-2 text-sm text-muted">IBS/CBS não é calculado sobre o aporte ou o saldo projetado. Para simular um serviço não financeiro separado, <button id="abrirCarteiraTesouro" class="source-link" type="button">abra a carteira</button>.</p>
       <form id="simTesouro" class="mt-4 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div><label for="aporteInicial">Aporte inicial (R$)</label><input id="aporteInicial" type="number" step="0.01" min="0" max="50000000" required value="1000"></div>
         <div><label for="reforcoMensal">Reforço mensal (R$)</label><input id="reforcoMensal" type="number" step="0.01" min="0" max="50000000" required value="200"></div>

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { useForm } from "react-hook-form";
 import { Input } from "./ui/input";
@@ -87,28 +87,33 @@ const tabIcons = [
 ];
 
 function SectionTabs({ host, fallback, items }) {
+  const [value, setValue] = useState(() => fallback.querySelector('[aria-selected="true"]')?.dataset.page || "fundos");
   useEffect(() => {
     for (const { id, panel } of items) {
       document.getElementById(panel)?.setAttribute("aria-labelledby", "shadcn-" + id);
     }
+    const navigate = (event) => setValue(event.detail.page);
+    host.addEventListener("radar:section-active", navigate);
     host.hidden = false;
     fallback.hidden = true;
     return () => {
       for (const { id, panel } of items) document.getElementById(panel)?.setAttribute("aria-labelledby", id);
+      host.removeEventListener("radar:section-active", navigate);
       host.hidden = true;
       fallback.hidden = false;
     };
   }, [host, fallback, items]);
 
   return (
-    <Tabs defaultValue={fallback.querySelector('[aria-selected="true"]')?.dataset.page || "fundos"} onValueChange={(page) => {
+    <Tabs value={value} onValueChange={(page) => {
+      setValue(page);
       host.dispatchEvent(new CustomEvent("radar:section", { detail: { page } }));
     }}>
       <TabsList aria-label="Áreas da consulta">
         {items.map(({ key, id, panel, label }, index) => (
           <TabsTrigger key={key} value={key} id={"shadcn-" + id} aria-controls={panel}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              {tabIcons[index]}
+              {key === "carteira" ? <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5h8v2m-13 5h18" /></> : tabIcons[index - (index > 1 ? 1 : 0)]}
             </svg>
             <span>{label}</span>
           </TabsTrigger>
