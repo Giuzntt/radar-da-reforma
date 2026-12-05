@@ -910,7 +910,7 @@ function syncServiceFields() {
   }
 }
 
-function addPortfolioAsset(name) {
+function addPortfolioAsset(name, {focus = true} = {}) {
   if (!/^[\p{L}\p{N} .()&/+\-]{1,64}$/u.test(name)) {
     message("estadoCarteira", "Informe um identificador público de até 64 caracteres, sem dados pessoais.");
     return;
@@ -942,8 +942,11 @@ function addPortfolioAsset(name) {
   remove.type = "button"; remove.setAttribute("aria-label", "Remover " + name);
   remove.addEventListener("click", () => { row.remove(); invalidatePortfolio(); el("nomeManualCarteira").focus(); });
   syncServiceFields(); invalidatePortfolio();
-  initial.focus();
-  message("estadoCarteira", name + " foi adicionado. Informe o valor do aporte inicial ou mensal.");
+  if (focus) {
+    initial.focus();
+    message("estadoCarteira", name + " foi adicionado. Informe o valor do aporte inicial ou mensal.");
+  }
+  return row;
 }
 
 function addSelectedPortfolioAsset() {
@@ -1145,3 +1148,78 @@ function queuePortfolioCatalogue(immediate = false, limit = 12) {
 
 catalogueInput.addEventListener("input", () => queuePortfolioCatalogue());
 el("maisCatalogoFiis").addEventListener("click", () => queuePortfolioCatalogue(true, 40));
+
+
+// Cenários demonstrativos: valores sintéticos e a mesma fixture fiscal do teste do motor RTC.
+const casosAssessoria = {
+  "primeiros-aportes": {
+    titulo: "Cliente 1 · Começar com FIIs",
+    meses: "12",
+    ativos: [["MXRF11", "1000", "150"], ["HGLG11", "500", "50"]],
+  },
+  "reforco-mensal": {
+    titulo: "Cliente 2 · Reforçar a carteira",
+    meses: "24",
+    ativos: [["MXRF11", "2500", "300"], ["HGLG11", "3500", "200"]],
+  },
+  "servico-rtc": {
+    titulo: "Cliente 3 · Entender IBS e CBS",
+    meses: "12",
+    ativos: [["MXRF11", "1000", "100", "1200"], ["HGLG11", "2000", "0", "600"]],
+    servico: {
+      data: "2027-03-10", municipio: "4314902", uf: "RS", nbs: "122011200",
+      cst: "200", classe: "200028", cbs: "8.8", estado: "0.05", local: "0.05",
+    },
+  },
+};
+
+function abrirCasosAssessoria() {
+  switchSection("carteira");
+  el("casos-assessoria").focus();
+}
+
+el("irCasosAssessoria").addEventListener("click", (event) => {
+  event.preventDefault();
+  if (location.hash !== "#casos-assessoria") history.pushState(null, "", "#casos-assessoria");
+  abrirCasosAssessoria();
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#casos-assessoria") abrirCasosAssessoria();
+});
+if (location.hash === "#casos-assessoria") abrirCasosAssessoria();
+
+el("casos-assessoria").querySelectorAll("[data-caso-assessoria]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const exemplo = casosAssessoria[button.dataset.casoAssessoria];
+    if (!exemplo) return;
+    const preenchido = carteiraAssets.children.length || serviceToggle.checked ||
+      el("nomeManualCarteira").value.trim() || el("mesesCarteira").value !== "12";
+    if (preenchido && !window.confirm("Carregar este caso substitui o cenário atual. Continuar?")) return;
+
+    carteiraForm.reset();
+    carteiraAssets.replaceChildren();
+    el("mesesCarteira").value = exemplo.meses;
+    serviceToggle.checked = Boolean(exemplo.servico);
+    if (exemplo.servico) {
+      for (const [campo, valor] of Object.entries(exemplo.servico)) {
+        carteiraForm.elements.namedItem(campo).value = valor;
+      }
+      // Mesmo no caso fictício, o usuário confirma o recorte antes de simular.
+    }
+    for (const [nome, inicial, mensal, base = ""] of exemplo.ativos) {
+      const row = addPortfolioAsset(nome, {focus: false});
+      if (!row) continue;
+      row.querySelector(".portfolio-initial").value = inicial;
+      row.querySelector(".portfolio-monthly").value = mensal;
+      row.querySelector(".portfolio-base").value = base;
+    }
+    syncServiceFields();
+    invalidatePortfolio();
+    const status = el("casoAssessoriaEmUso");
+    status.hidden = false;
+    status.textContent = exemplo.titulo + (exemplo.servico ?
+      ". Revise o exemplo de cobrança de curso e confirme o regime regular antes de simular." :
+      ". Revise os aportes e clique em Simular cenário.");
+    el("carteiraAportesTitulo").focus();
+  });
+});

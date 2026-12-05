@@ -73,6 +73,7 @@
         <p id="buscaValidacao" class="search-validation" aria-live="polite" hidden></p>
         <span id="radar-search-controller" hidden aria-hidden="true"></span>
       </form>
+      <p class="mt-3 text-sm"><a id="irCasosAssessoria" class="source-link font-semibold" href="#casos-assessoria">Ver casos fictícios de assessoria</a></p>
       <div id="atalhosBusca" class="quick-filters" aria-label="Filtrar por tipo de fundo"><span class="quick-caption">Tipo de fundo:</span>
         <button type="button" class="filter-chip" data-filter="" aria-pressed="true">Todos</button>
         <button type="button" class="filter-chip" data-filter="FII" aria-pressed="false">FII</button>
@@ -164,6 +165,32 @@
       <p class="mt-2 max-w-xl text-sm text-muted">Compare aportes em fundos selecionados e simule, separadamente, uma cobrança hipotética de serviço. A simulação não usa o ticker para determinar impostos.</p></div>
       <button id="buscarParaCarteira" class="secondary" type="button">Buscar mais fundos</button>
     </div>
+    <section id="casos-assessoria" class="portfolio-group mt-5 scroll-mt-4" aria-labelledby="casosAssessoriaTitulo" tabindex="-1">
+      <p class="portfolio-kicker">POC para assessores</p>
+      <h3 id="casosAssessoriaTitulo" class="font-bold">Casos de uso</h3>
+      <p class="mt-1 text-sm text-muted">Três clientes fictícios, sem cadastro nem recomendação de investimento. Escolha um caso para carregar um cenário editável ou monte o seu logo abaixo.</p>
+      <div class="mt-4 grid gap-3 md:grid-cols-3">
+        <article class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-card p-4">
+          <p class="portfolio-kicker">Cliente 1 · Fictício</p>
+          <h4 class="font-bold">Começar com FIIs</h4>
+          <p class="mb-1 flex-1 text-sm text-muted">Jane quer saber quanto terá aportado em 12 meses, sem presumir rendimento. Use MXRF11 e HGLG11 como exemplos.</p>
+          <button class="secondary w-full" type="button" data-caso-assessoria="primeiros-aportes">Simular caso 1</button>
+        </article>
+        <article class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-card p-4">
+          <p class="portfolio-kicker">Cliente 2 · Fictício</p>
+          <h4 class="font-bold">Reforçar a carteira</h4>
+          <p class="mb-1 flex-1 text-sm text-muted">Rui já separou um aporte inicial e quer revisar os reforços mensais num plano de 24 meses.</p>
+          <button class="secondary w-full" type="button" data-caso-assessoria="reforco-mensal">Simular caso 2</button>
+        </article>
+        <article class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-card p-4">
+          <p class="portfolio-kicker">Cliente 3 · Fictício</p>
+          <h4 class="font-bold">Entender IBS e CBS</h4>
+          <p class="mb-1 flex-1 text-sm text-muted">Lia quer ver como o motor da Receita calcula tributos sobre um curso fictício cobrado à parte. Não é imposto sobre FIIs nem taxa do fundo.</p>
+          <button class="secondary w-full" type="button" data-caso-assessoria="servico-rtc">Simular caso 3</button>
+        </article>
+      </div>
+      <p class="mt-3 text-xs text-muted">Dados fictícios para demonstração. Não insira informações de clientes reais.</p>
+    </section>
     <section class="portfolio-group mt-5" aria-labelledby="catalogoFiisTitulo">
       <div class="portfolio-header"><div>
         <h3 id="catalogoFiisTitulo" class="font-bold">Escolha um fundo imobiliário</h3>
@@ -179,7 +206,7 @@
     </section>
     <form id="formCarteira" class="mt-5 grid gap-5">
       <section class="portfolio-group" aria-labelledby="carteiraAportesTitulo">
-        <div class="portfolio-header"><div><h3 id="carteiraAportesTitulo" class="font-bold">Aportes planejados</h3>
+        <div class="portfolio-header"><div><h3 id="carteiraAportesTitulo" class="font-bold scroll-mt-4" tabindex="-1">Aportes planejados</h3><p id="casoAssessoriaEmUso" class="mt-1 text-sm font-semibold text-brand" role="status" hidden></p>
         <p class="text-sm text-muted">Selecione na lista de FIIs ou informe abaixo um identificador público.</p></div>
         <div><span class="block text-xs text-muted">Total dos aportes</span><output id="totalCarteira" class="text-lg font-bold">R$ 0,00</output></div></div>
         <div class="portfolio-fields mt-3"><label>Período (meses)<input id="mesesCarteira" required type="number" min="1" max="360" value="12"></label></div>

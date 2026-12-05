@@ -32,6 +32,9 @@ A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem q
 
 ## Interface
 
+Na aba **Carteira**, **Casos de uso** abre três carteiras fictícias e editáveis: começar com FIIs, reforçar a carteira ou calcular IBS/CBS de um serviço não financeiro separado. No caso 3, revise o curso fictício e confirme o regime regular antes de clicar em **Simular cenário**. Aportes e tributos aparecem separados; não há cadastro ou armazenamento de dados de clientes.
+
+
 A demo pública usa Tailwind CSS compilado localmente (sem CDN), componentes shadcn/ui sobre Radix e React Hook Form na pesquisa. O **Chat do Radar** consulta `POST /perguntar` em português, mostra as fontes usadas e sinaliza quando o recorte não sustenta uma resposta. O histórico é apenas da sessão na página; não há envio a um modelo externo nem aconselhamento tributário individual. O banner usa React, Lottie e Motion; fundos e projeções usam ApexCharts com fallback legível. As animações respeitam a preferência de movimento reduzido. Para reconstruir os assets:
 
     npm ci
