@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from ativos import PERFIL, POR_CNPJ
 from busca import normalizar
-from fundos import obter_snapshot
+from fundos import BASE as CVM_CADASTRO, obter_snapshot
 
 router = APIRouter(tags=["Ativos e simulações"])
 
@@ -68,3 +68,68 @@ def sugerir(
 
     topo = heapq.nsmallest(limite,candidatos(),key=lambda t:t[0])
     return {"sugestoes":[data for _,data in topo],"origem":"cvm","coletado_em":coleta,"cache_desatualizado":stale}
+
+
+@router.get("/fundos/catalogo-fiis")
+def catalogo_fiis(q: str = Query(default="", max_length=80),
+                  limite: int = Query(default=12, ge=1, le=40)):
+    """Catálogo público de FIIs em funcionamento normal; não é lista de negociados da B3."""
+    consulta = " ".join(normalizar(q).split())
+    termos = tuple(re.findall(r"[a-z0-9]+", consulta))
+    if q.strip() and not termos:
+        return {"fundos": [], "fonte": None, "coletado_em": None,
+                "status": "catalogo_verificado", "tem_mais": False}
+    compacto = "".join(termos)
+
+    def combina(item):
+        if not termos:
+            return True
+        if len(compacto) == 14 and item["cnpj"].lower() == compacto:
+            return True
+        if compacto.isdecimal() and item["cnpj"].startswith(compacto):
+            return True
+        ticker = item.get("ticker_verificado")
+        if ticker and len(termos) == 1 and ticker.lower().startswith(compacto):
+            return True
+        nome, palavras = _nome_em_tokens(item["nome"])
+        return consulta in nome or all(any(p.startswith(t) for p in palavras) for t in termos)
+
+    destaques = [
+        {"cnpj": dado["cnpj"], "nome": dado["nome"], "ticker_verificado": ticker,
+         "fonte_ticker": dado["fonte_identificacao"]}
+        for ticker, dado in PERFIL.items() if dado["tipo"] == "FII"
+    ]
+
+    def executar_lista(candidatos, status, coleta, fonte):
+        encontrados = [item for item in candidatos if combina(item)]
+        encontrados.sort(key=lambda item: (
+            not bool(item["ticker_verificado"]), _nome_em_tokens(item["nome"])[0], item["cnpj"]
+        ))
+        return {"fundos": encontrados[:limite], "fonte": fonte, "coletado_em": coleta,
+                "status": status, "tem_mais": len(encontrados) > limite}
+
+    try:
+        (indice, coleta, _), stale = obter_snapshot()
+    except HTTPException as erro:
+        if erro.status_code != 503:
+            raise
+        return executar_lista(destaques, "catalogo_verificado", None, None)
+
+    fundos = {}
+    destaques_por_cnpj = {item["cnpj"]: item for item in destaques}
+    for cnpj, registros in indice.items():
+        for r in registros:
+            if r["situacao"] != "Em Funcionamento Normal" or not re.search(r"\bFII\b", r["tipo_cvm"], re.I):
+                continue
+            principal = r.get("cnpj_fundo") or cnpj
+            do_catalogo = destaques_por_cnpj.get(principal)
+            prioridade = (r["registro"] != "fundo", normalizar(r["nome"]), cnpj)
+            existente = fundos.get(principal)
+            if existente is None or prioridade < existente[0]:
+                fundos[principal] = (prioridade, {
+                    "cnpj": principal, "nome": r["nome"],
+                    "ticker_verificado": do_catalogo["ticker_verificado"] if do_catalogo else None,
+                    "fonte_ticker": do_catalogo["fonte_ticker"] if do_catalogo else None,
+                })
+    return executar_lista((d for _, d in fundos.values()),
+                          "cvm_desatualizada" if stale else "cvm", coleta, CVM_CADASTRO)

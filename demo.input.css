@@ -178,3 +178,8 @@ html.dark .apexcharts-legend-text {color:var(--rada-muted)!important}
   .portfolio-row {@apply sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))_auto];}
   .portfolio-row label {@apply mb-0;}
 }
+
+@layer components {
+  .portfolio-catalogue {@apply grid gap-2 md:grid-cols-2;}
+  .portfolio-catalogue-option {@apply flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border border-line bg-card p-3 text-left text-sm hover:border-brand;}
+}
