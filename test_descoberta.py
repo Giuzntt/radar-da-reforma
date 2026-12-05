@@ -67,3 +67,36 @@ def test_ticker_pelo_catalogo_e_descricao_pra_interface():
         assert d.json()["sugestoes"][0]["ticker_verificado"]=="HGLG11"
         assert d.json()["sugestoes"][0]["cnpj"]=="11728688000147"
         pedido_cvm.assert_not_called()
+
+
+def test_catalogo_fiis_lista_e_deduplica_fundo_e_classe():
+    fii = {"registro": "fundo", "nome": "Maxi Renda FII", "tipo_cvm": "FII", "situacao": "Em Funcionamento Normal"}
+    indice = {
+        "97521225000125": [fii],
+        "11111111000100": [fii | {"registro": "classe", "cnpj_fundo": "97521225000125"}],
+        "22222222000100": [fii | {"nome": "Imobiliário sem ticker"}],
+        "33333333000100": [fii | {"nome": "Cancelado", "situacao": "Cancelado"}],
+        "44444444000100": [fii | {"nome": "Outro tipo", "tipo_cvm": "FIDC"}],
+    }
+    with patch("descoberta.obter_snapshot", return_value=((indice, "data-teste", None), False)):
+        r = client.get("/fundos/catalogo-fiis?limite=1").json()
+        assert r["status"] == "cvm" and r["tem_mais"]
+        assert r["fundos"][0]["ticker_verificado"] == "MXRF11"
+        r = client.get("/fundos/catalogo-fiis").json()
+        assert len(r["fundos"]) == 2
+        assert r["fundos"][1]["ticker_verificado"] is None
+        for termo in ("imobiliario sem", "22.222.222/0001-00"):
+            r = client.get("/fundos/catalogo-fiis", params={"q": termo}).json()
+            assert [x["cnpj"] for x in r["fundos"]] == ["22222222000100"]
+
+
+def test_catalogo_fiis_marca_cache_ou_fallback_sem_inventar_atualizacao():
+    from fastapi import HTTPException
+    with patch("descoberta.obter_snapshot", return_value=(({}, "data-teste", None), True)):
+        assert client.get("/fundos/catalogo-fiis").json()["status"] == "cvm_desatualizada"
+    with patch("descoberta.obter_snapshot", side_effect=HTTPException(503, "Indisponível")):
+        r = client.get("/fundos/catalogo-fiis?q=mxr").json()
+        assert r["status"] == "catalogo_verificado" and r["coletado_em"] is None
+        assert [x["ticker_verificado"] for x in r["fundos"]] == ["MXRF11"]
+        assert r["fundos"][0]["fonte_ticker"].startswith("https://fnet.bmfbovespa.com.br/")
+        assert client.get("/fundos/catalogo-fiis?limite=41").status_code == 422

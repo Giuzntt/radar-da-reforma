@@ -41,6 +41,7 @@ O CSS compilado `demo.css` é versionado. O bundle `enhancements.js` é gerado p
 
 ## Busca rápida e educação financeira
 
+- `GET /fundos/catalogo-fiis`: lista de FIIs em funcionamento normal no [cadastro aberto da CVM](https://dados.cvm.gov.br/dataset/fi-cad), filtrável por nome, CNPJ ou ticker verificado. Cadastro não confirma listagem em bolsa; tickers sem fonte ficam ausentes.
 - `GET /fundos/sugestoes?q=MXR`: sugere MXRF11 pelo catálogo verificado, sem depender de um download da CVM. Outros termos consultam os nomes públicos da base CVM e não inferem ticker.
 - `POST /tesouro/simulacao`: projeção bruta de aporte inicial e reforços mensais, com taxa anual **hipotética informada**; não usa a cotação como previsão nem apura tributos.
 - `GET /como-usar`: guia da pesquisa, da projeção e da calculadora IBS/CBS do fork.

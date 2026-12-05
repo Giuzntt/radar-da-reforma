@@ -116,6 +116,7 @@ function switchSection(page) {
   el("busca").parentElement.hidden = page !== "fundos";
   dismissSuggestions();
   el("radar-tabs")?.dispatchEvent(new CustomEvent("radar:section-active", {detail: {page}}));
+  if (page === "carteira" && !catalogueOpened) queuePortfolioCatalogue(true);
   if (page === "tesouro" && !treasuryRequested) loadTreasury();
   if (page === "fontes" && !publicationsRequested) loadPublications();
 }
@@ -1060,3 +1061,87 @@ carteiraForm.addEventListener("submit", async (event) => {
     if (id === portfolioId) updatePortfolio();
   }
 });
+
+let catalogueOpened = false, catalogueSequence = 0, catalogueTimer, catalogueRequest;
+const catalogueInput = el("filtroCatalogoFiis");
+const curatedFiis = [
+  {nome: "Maxi Renda FII", cnpj: "97521225000125", ticker_verificado: "MXRF11"},
+  {nome: "Pátria Log FII", cnpj: "11728688000147", ticker_verificado: "HGLG11"},
+];
+
+function renderPortfolioCatalogue(data, limit = 12, restoreFocus = false) {
+  const list = el("listaCatalogoFiis");
+  list.replaceChildren();
+  for (const row of Array.isArray(data.fundos) ? data.fundos : []) {
+    const cnpj = String(row.cnpj || "").toUpperCase();
+    const ticker = String(row.ticker_verificado || "");
+    if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(cnpj)) continue;
+    const name = String(row.nome || "Fundo imobiliário");
+    const safeName = name.trim();
+    const label = /^[A-Z0-9]{4,12}$/.test(ticker) ? ticker :
+      /^[\p{L}\p{N} .()&/+\-]{1,64}$/u.test(safeName) ? safeName : "FII " + cnpj;
+    const item = text(list, "li", "");
+    const button = text(item, "button", "", "portfolio-catalogue-option");
+    button.type = "button";
+    button.setAttribute("aria-label", "Adicionar " + (ticker ? ticker + ", " : "") + name);
+    const identity = text(button, "span", "");
+    text(identity, "strong", ticker ? ticker + " · " + name : name, "block break-words");
+    text(identity, "span", "CNPJ " + cnpj, "block text-xs text-muted");
+    text(button, "span", "+ Adicionar", "whitespace-nowrap text-sm font-bold text-brand");
+    button.addEventListener("click", () => addPortfolioAsset(label));
+  }
+  const note = el("fonteCatalogoFiis");
+  note.replaceChildren();
+  if (data.status === "catalogo_verificado" || data.status === "carregando") {
+    text(note, "span", "Lista inicial verificada. O cadastro completo pode estar temporariamente indisponível.");
+  } else if (data.status === "cvm" || data.status === "cvm_desatualizada") {
+    const url = document.createElement("a");
+    url.href = "https://dados.cvm.gov.br/dataset/fi-cad";
+    url.className = "source-link";
+    url.textContent = "Cadastro público de FIIs da CVM";
+    note.append(url);
+  }
+  if (data.status === "cvm_desatualizada") note.append(" · cópia em cache");
+  const more = el("maisCatalogoFiis");
+  more.hidden = !data.tem_mais || limit >= 40;
+  if (restoreFocus) (list.querySelectorAll("button")[12] || catalogueInput).focus();
+  if (typeof data.coletado_em === "string" && /^\d{4}-\d{2}-\d{2}/.test(data.coletado_em)) {
+    note.append(" · coleta: " + data.coletado_em.slice(0, 10).split("-").reverse().join("/"));
+  }
+  message("estadoCatalogoFiis", list.children.length
+    ? (data.tem_mais ? "Lista parcial. Digite para encontrar mais fundos." : "")
+    : "Nenhum fundo foi encontrado. Tente outro termo ou adicione manualmente.");
+}
+
+function queuePortfolioCatalogue(immediate = false, limit = 12) {
+  catalogueOpened = true;
+  clearTimeout(catalogueTimer);
+  catalogueRequest?.abort();
+  const id = ++catalogueSequence;
+  const q = catalogueInput.value.trim();
+  el("maisCatalogoFiis").hidden = true;
+  el("listaCatalogoFiis").replaceChildren();
+  el("fonteCatalogoFiis").replaceChildren();
+  message("estadoCatalogoFiis", "Consultando o cadastro de FIIs…");
+  const load = async () => {
+    const controller = new AbortController();
+    catalogueRequest = controller;
+    const params = new URLSearchParams({limite: String(limit)});
+    if (q) params.set("q", q);
+    try {
+      const data = await api("/fundos/catalogo-fiis?" + params, {signal: controller.signal});
+      if (id === catalogueSequence) renderPortfolioCatalogue(data, limit, limit > 12);
+    } catch {
+      if (id !== catalogueSequence) return;
+      const term = q.toLocaleLowerCase("pt-BR");
+      const funds = curatedFiis.filter((item) => [item.ticker_verificado, item.nome, item.cnpj].some((value) => value.toLocaleLowerCase("pt-BR").includes(term)));
+      renderPortfolioCatalogue({fundos: funds, status: "catalogo_verificado"}, limit, limit > 12);
+      message("estadoCatalogoFiis", "Cadastro indisponível agora. Use a lista inicial ou adicione manualmente.");
+    }
+  };
+  if (immediate) void load();
+  else catalogueTimer = setTimeout(load, 240);
+}
+
+catalogueInput.addEventListener("input", () => queuePortfolioCatalogue());
+el("maisCatalogoFiis").addEventListener("click", () => queuePortfolioCatalogue(true, 40));

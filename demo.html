@@ -164,10 +164,23 @@
       <p class="mt-2 max-w-xl text-sm text-muted">Compare aportes em fundos selecionados e simule, separadamente, uma cobrança hipotética de serviço. A simulação não usa o ticker para determinar impostos.</p></div>
       <button id="buscarParaCarteira" class="secondary" type="button">Buscar mais fundos</button>
     </div>
+    <section class="portfolio-group mt-5" aria-labelledby="catalogoFiisTitulo">
+      <div class="portfolio-header"><div>
+        <h3 id="catalogoFiisTitulo" class="font-bold">Escolha um fundo imobiliário</h3>
+        <p class="text-sm text-muted">Adicione um FII direto da lista. O cadastro da CVM não indica, por si só, negociação na B3.</p>
+      </div></div>
+      <div class="portfolio-add mt-3">
+        <label for="filtroCatalogoFiis">Filtrar FIIs<input id="filtroCatalogoFiis" type="search" maxlength="80" placeholder="Nome, ticker ou CNPJ" aria-controls="listaCatalogoFiis" autocomplete="off"></label>
+      </div>
+      <p id="estadoCatalogoFiis" class="feedback" role="status"></p>
+      <ul id="listaCatalogoFiis" class="portfolio-catalogue mt-2" aria-label="Fundos imobiliários para adicionar"></ul>
+      <button id="maisCatalogoFiis" class="secondary mt-3" type="button" hidden>Mostrar mais fundos</button>
+      <p id="fonteCatalogoFiis" class="mt-2 text-xs text-muted"></p>
+    </section>
     <form id="formCarteira" class="mt-5 grid gap-5">
       <section class="portfolio-group" aria-labelledby="carteiraAportesTitulo">
         <div class="portfolio-header"><div><h3 id="carteiraAportesTitulo" class="font-bold">Aportes planejados</h3>
-        <p class="text-sm text-muted">Abra um fundo participante na busca e selecione “Adicionar à carteira”.</p></div>
+        <p class="text-sm text-muted">Selecione na lista de FIIs ou informe abaixo um identificador público.</p></div>
         <div><span class="block text-xs text-muted">Total dos aportes</span><output id="totalCarteira" class="text-lg font-bold">R$ 0,00</output></div></div>
         <div class="portfolio-fields mt-3"><label>Período (meses)<input id="mesesCarteira" required type="number" min="1" max="360" value="12"></label></div>
         <div class="portfolio-add mt-3"><label for="nomeManualCarteira">Identificador público (opcional)<input id="nomeManualCarteira" maxlength="64" placeholder="Ex.: HGLG11"></label><button id="incluirManualCarteira" class="secondary" type="button">Adicionar manualmente</button></div>
