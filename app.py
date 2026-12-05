@@ -22,7 +22,7 @@ from brapi_fii import router as brapi_fii_router
 
 app = FastAPI(
     title="Radar da Reforma",
-    version="0.9.1",
+    version="0.9.2",
     description="POC informativa com corpus oficial curado. Não é orientação fiscal. Não envie dados pessoais.",
 )
 app.include_router(fundos_router)
@@ -78,12 +78,17 @@ def demo():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","versao":"0.9.1","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+    return {"status":"ok","versao":"0.9.2","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
 
 
 @app.get("/assets/demo.css", include_in_schema=False)
 def demo_css():
     return FileResponse(Path(__file__).with_name("demo.css"), media_type="text/css")
+
+
+@app.get("/assets/chatbot.css", include_in_schema=False)
+def chatbot_css():
+    return FileResponse(Path(__file__).with_name("chatbot.css"), media_type="text/css")
 
 
 @app.get("/assets/demo.js", include_in_schema=False)

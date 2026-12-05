@@ -44,3 +44,13 @@ def test_parafrases_e_recusa():
     verificar("Quais são as etapas da reforma?", "respondida", "fazenda-transicao")
     verificar("Onde a reforma fala sobre operações bancárias?", "respondida", "lc214-181")
     verificar("Como indexar um banco de dados?", "sem_evidencia", None)
+
+
+def test_demo_expoe_montagem_e_estilos_do_chat():
+    demo = client.get("/demo")
+    assert demo.status_code == 200
+    assert 'id="radar-chat"' in demo.text
+    assert "/assets/chatbot.css" in demo.text
+    css = client.get("/assets/chatbot.css")
+    assert css.status_code == 200
+    assert css.headers["content-type"].startswith("text/css")

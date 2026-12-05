@@ -88,21 +88,39 @@ for (const buttonId of ["irSimulador", "irSimuladorMercado"]) {
   });
 }
 
-for (const tab of document.querySelectorAll("[data-page]")) {
+const sectionTabs = [...document.querySelectorAll("[data-page]")];
+for (const [index, tab] of sectionTabs.entries()) {
+  tab.addEventListener("keydown", (event) => {
+    const offsets = { ArrowLeft: -1, ArrowRight: 1 };
+    let next = offsets[event.key] ? (index + offsets[event.key] + sectionTabs.length) % sectionTabs.length : -1;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = sectionTabs.length - 1;
+    if (next < 0) return;
+    event.preventDefault(); sectionTabs[next].focus(); sectionTabs[next].click();
+  });
   tab.addEventListener("click", () => {
-    const page = tab.dataset.page;
-    for (const option of document.querySelectorAll("[data-page]")) {
-      option.setAttribute("aria-pressed", String(option === tab));
-    }
-    for (const [key, id] of Object.entries(panels)) el(id).hidden = key !== page;
-    el("busca").hidden = page !== "fundos";
-    el("atalhosBusca").hidden = page !== "fundos";
-    el("busca").parentElement.hidden = page !== "fundos";
-    dismissSuggestions();
-    if (page === "tesouro" && !treasuryRequested) loadTreasury();
-    if (page === "fontes" && !publicationsRequested) loadPublications();
+    switchSection(tab.dataset.page);
   });
 }
+
+function switchSection(page) {
+  if (!Object.hasOwn(panels, page)) return;
+  for (const option of sectionTabs) {
+    const active = option.dataset.page === page;
+    option.tabIndex = active ? 0 : -1;
+    option.setAttribute("aria-selected", String(active));
+  }
+  for (const [key, id] of Object.entries(panels)) el(id).hidden = key !== page;
+  el("busca").hidden = page !== "fundos";
+  el("atalhosBusca").hidden = page !== "fundos";
+  el("busca").parentElement.hidden = page !== "fundos";
+  dismissSuggestions();
+  if (page === "tesouro" && !treasuryRequested) loadTreasury();
+  if (page === "fontes" && !publicationsRequested) loadPublications();
+}
+
+el("radar-tabs")?.addEventListener("radar:section", (event) => switchSection(event.detail.page));
+
 
 function clearProfile() {
   selected = ""; profileId++; simulationId++;
@@ -139,9 +157,14 @@ function highlightSuggestion(index) {
 
 function chooseSuggestion(row) {
   const label = row.ticker_verificado || row.nome;
-  if (label) el("nome").value = label;
+  if (label) {
+    el("nome").value = label;
+    el("limparBusca").hidden = false;
+    el("busca").dispatchEvent(new Event("radar:search-sync"));
+  }
   dismissSuggestions();
   searchId++;
+  el("busca").querySelector('[type="submit"]').disabled = false;
   el("lista").replaceChildren();
   el("opcoesResultados").hidden = true;
   el("buscaResultados").hidden = false;
@@ -187,7 +210,15 @@ function queueSuggestions() {
   }, 200);
 }
 
-el("nome").addEventListener("input", queueSuggestions);
+el("nome").addEventListener("input", () => {
+  el("limparBusca").hidden = !el("nome").value.length;
+  queueSuggestions();
+});
+el("limparBusca").addEventListener("click", () => {
+  el("nome").value = "";
+  el("nome").dispatchEvent(new Event("input", {bubbles:true}));
+  el("nome").focus();
+});
 el("nome").addEventListener("focus", queueSuggestions);
 el("nome").addEventListener("blur", dismissSuggestions);
 function syncChips() {
@@ -221,16 +252,26 @@ el("nome").addEventListener("keydown", (event) => {
   }
 });
 
-el("busca").addEventListener("submit", async (event) => {
+const fundSearchForm = el("busca");
+fundSearchForm.addEventListener("submit", (event) => {
+  if (fundSearchForm.dataset.rhf === "ready") return;
   event.preventDefault();
+  const nome = el("nome").value.trim();
+  if (nome.length >= 2 && nome.length <= 80) void submitFundSearch(nome);
+});
+fundSearchForm.addEventListener("radar:search-validated", (event) => {
+  void submitFundSearch(event.detail.nome);
+});
+
+async function submitFundSearch(nome) {
   const id = ++searchId;
   dismissSuggestions();
   clearProfile(); el("lista").replaceChildren(); el("buscaResultados").hidden = false;
   searchResults = null;
-  const query = new URLSearchParams({ nome: el("nome").value.trim(), limite: "12", somente_ativos: String(onlyActive) });
+  const query = new URLSearchParams({ nome, limite: "12", somente_ativos: String(onlyActive) });
   if (el("tipo").value) query.set("tipo", el("tipo").value);
   message("estadoBusca", "Consultando o cadastro da CVM…");
-  const submit = event.currentTarget.querySelector('[type="submit"]');
+  const submit = fundSearchForm.querySelector('[type="submit"]');
   submit.disabled = true;
   try {
     const data = await api("/fundos/busca?" + query);
@@ -240,9 +281,9 @@ el("busca").addEventListener("submit", async (event) => {
   } catch (err) {
     if (id === searchId) message("estadoBusca", err.message);
   } finally {
-    submit.disabled = false;
+    if (id === searchId) submit.disabled = false;
   }
-});
+}
 
 function renderFundResults() {
   if (!searchResults) return;

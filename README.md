@@ -31,7 +31,7 @@ A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem q
 
 ## Interface
 
-A demo pública usa Tailwind CSS compilado localmente (sem CDN). O banner usa React, Lottie e Motion; fundos e projeções usam ApexCharts com fallback legível. As animações respeitam a preferência de movimento reduzido. Para reconstruir os assets:
+A demo pública usa Tailwind CSS compilado localmente (sem CDN), componentes shadcn/ui sobre Radix e React Hook Form na pesquisa. O **Chat do Radar** consulta `POST /perguntar` em português, mostra as fontes usadas e sinaliza quando o recorte não sustenta uma resposta. O histórico é apenas da sessão na página; não há envio a um modelo externo nem aconselhamento tributário individual. O banner usa React, Lottie e Motion; fundos e projeções usam ApexCharts com fallback legível. As animações respeitam a preferência de movimento reduzido. Para reconstruir os assets:
 
     npm ci
     npm run build

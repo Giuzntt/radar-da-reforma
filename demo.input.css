@@ -1,6 +1,9 @@
 @import "tailwindcss" source(none);
 @source "./demo.html";
 @source "./demo.js";
+@source "./search-form.jsx";
+@source "./ui";
+@custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --color-paper:var(--rada-paper);
   --color-ink:var(--rada-ink);
@@ -12,20 +15,32 @@
   --color-brand-ink:var(--rada-brand-ink);
   --color-brand-hover:var(--rada-brand-hover);
   --color-mint:var(--rada-chart-fill);
+  --color-input:var(--rada-line);
+  --color-ring:var(--rada-ring);
+  --color-primary:var(--rada-brand);
+  --color-primary-foreground:var(--rada-brand-ink);
+  --color-foreground:var(--rada-ink);
+  --color-background:var(--rada-card);
+  --color-muted-foreground:var(--rada-muted);
+  --color-accent:var(--rada-tint);
+  --color-accent-foreground:var(--rada-ink);
+  --color-secondary:var(--rada-tint);
+  --color-secondary-foreground:var(--rada-ink);
+  --color-destructive:var(--rada-validation);
 }
 :root {
   color-scheme:light;
   --rada-paper:#f2f6fc;--rada-ink:#142342;--rada-card:#ffffff;
   --rada-muted:#465773;--rada-line:#cfddf2;--rada-tint:#eaf2ff;
   --rada-brand:#1b57b9;--rada-brand-ink:#fff;--rada-brand-hover:#143e8c;--rada-ring:#2a6bd2;
-  --rada-chart-fill:var(--rada-chart-fill);--rada-chart-second:#648bc4;--rada-hero-border:#d3e2ff;
+  --rada-chart-fill:#557ed7;--rada-validation:#a12637;--rada-chart-second:#648bc4;--rada-hero-border:#d3e2ff;
 }
 html.dark {
   color-scheme:dark;
   --rada-paper:#0a1221;--rada-ink:#ebf2ff;--rada-card:#111e31;
   --rada-muted:#aebfdb;--rada-line:#375276;--rada-tint:#192b44;
   --rada-brand:#8fb7ff;--rada-brand-ink:#0a1732;--rada-brand-hover:#b7d0ff;--rada-ring:#91bdff;
-  --rada-chart-fill:#709ce4;--rada-chart-second:#9db9ea;--rada-hero-border:#3c5e9b;
+  --rada-chart-fill:#709ce4;--rada-validation:#ff9eb0;--rada-chart-second:#9db9ea;--rada-hero-border:#3c5e9b;
 }
 @layer base {
   [hidden] {display:none!important}
@@ -129,3 +144,16 @@ html.dark .apexcharts-tooltip, html.dark .apexcharts-tooltip-title, html.dark .a
   background:var(--rada-card)!important;color:var(--rada-ink)!important;border-color:var(--rada-line)!important;
 }
 html.dark .apexcharts-legend-text {color:var(--rada-muted)!important}
+
+@layer components {
+  .section-tabs {@apply grid grid-cols-2 gap-1 sm:grid-cols-4;}
+  .section-tabs .tab {@apply flex min-h-12 items-center justify-start gap-2 rounded-lg px-3 text-left leading-tight sm:justify-center;}
+  .section-tabs .tab svg {@apply size-4 shrink-0;}
+  .section-tabs .tab[aria-selected=true] {@apply bg-card text-brand shadow-sm;}
+  .section-tabs .tab:focus-visible, .search-clear:focus-visible {outline:2px solid var(--rada-brand);outline-offset:2px;}
+  .search-field:has(.search-clear:not([hidden])) .search-input {@apply pr-12;}
+  .search-clear {@apply absolute top-1/2 right-2 grid size-9 min-h-0 -translate-y-1/2 place-items-center rounded-full border-0 bg-transparent p-0 text-xl leading-none text-muted hover:bg-tint hover:text-brand;}
+  .search-clear[hidden], .search-validation[hidden] {display:none;}
+  .search-validation {@apply col-span-full px-3 text-sm font-semibold text-brand;}
+  .search-input[aria-invalid=true] {border-color:var(--rada-brand);outline:1px solid var(--rada-brand);}
+}

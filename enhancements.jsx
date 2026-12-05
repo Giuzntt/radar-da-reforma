@@ -5,6 +5,8 @@ import { animate } from 'motion/mini';
 import * as m from 'motion/react-m';
 import { LottieLight as Lottie } from 'lottie-react';
 import ApexCharts from 'apexcharts';
+import { mountChatbot } from './chatbot.jsx';
+import { mountSearchForm, mountSectionTabs } from './search-form.jsx';
 
 // Original vector artwork: three fund-performance bars and an orbiting trend line.
 // The shapes are drawn at build time from local data; there are no image/CDN requests.
@@ -198,5 +200,12 @@ function destroyChart(mount) {
 
 window.RadarVisuals = Object.freeze({ renderChart, destroyChart });
 window.dispatchEvent(new Event('radar:visuals-ready'));
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHero, { once: true });
-else mountHero();
+function mountEnhancements() {
+  mountHero();
+  mountSearchForm();
+  mountSectionTabs();
+  mountChatbot();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountEnhancements, { once: true });
+else mountEnhancements();
