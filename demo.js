@@ -10,6 +10,10 @@ let treasuryRequested = false, publicationsRequested = false;
 let treasuryData = null, projecaoId = 0;
 let suggestions = [], highlighted = -1, suggestId = 0, debounce, suggestionRequest;
 let searchResults = null, onlyActive = false;
+const marketTickers = new Set(["MXRF11", "HGLG11"]);
+let marketRequest;
+const marketTime = new Intl.DateTimeFormat("pt-BR", {dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"});
+const systemColor = window.matchMedia?.("(prefers-color-scheme: dark)");
 const compactCurrency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
 const compactNumber = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 const examples = {
@@ -59,6 +63,31 @@ async function api(path, options) {
   return data;
 }
 
+function setTheme(value, remember = false) {
+  value = ["system", "light", "dark"].includes(value) ? value : "system";
+  const root = document.documentElement;
+  const dark = value === "dark" || (value === "system" && !!systemColor?.matches);
+  root.dataset.theme = value;
+  root.classList.toggle("dark", dark);
+  root.style.colorScheme = dark ? "dark" : "light";
+  el("temaInterface").value = value;
+  if (remember) { try { localStorage.setItem("radar-theme", value); } catch { /* A private window may block storage. */ } }
+}
+
+setTheme(document.documentElement.dataset.theme);
+el("temaInterface").addEventListener("change", (event) => setTheme(event.target.value, true));
+systemColor?.addEventListener?.("change", () => {
+  if (document.documentElement.dataset.theme === "system") setTheme("system");
+});
+for (const buttonId of ["irSimulador", "irSimuladorMercado"]) {
+  el(buttonId).addEventListener("click", () => {
+    const heading = el("simTitulo");
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    el("simulador").scrollIntoView?.({block:"start"});
+  });
+}
+
 for (const tab of document.querySelectorAll("[data-page]")) {
   tab.addEventListener("click", () => {
     const page = tab.dataset.page;
@@ -77,8 +106,9 @@ for (const tab of document.querySelectorAll("[data-page]")) {
 
 function clearProfile() {
   selected = ""; profileId++; simulationId++;
+  marketRequest?.abort(); resetMarket();
   el("perfil").hidden = true;
-  el("simulador").hidden = true; el("detalhes").hidden = true;
+  el("simulador").hidden = true; el("detalhes").hidden = true; el("irSimulador").hidden = true;
   clearChart(el("graficoHistorico")); clearChart(el("graficosComplementares")); el("graficosComplementares").hidden = true;
   el("valores").replaceChildren(); message("estadoSim", "");
 }
@@ -137,8 +167,14 @@ function queueSuggestions() {
       for (const [i, row] of suggestions.entries()) {
         const li = text(el("sugestoes"), "li", "", "suggestion");
         li.id = "sugestao-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
-        text(li, "strong", [row.ticker_verificado, row.nome].filter(Boolean).join(" • "), "font-bold");
-        text(li, "span", [row.tipo_cvm, row.cnpj, row.situacao].filter(Boolean).join(" • "), "mt-1 text-xs text-muted");
+        if (row.ticker_verificado) {
+          const label = row.tipo_rotulo || (row.tipo_cvm === "FII" ? "Fundo imobiliário" : row.tipo_cvm);
+          text(li, "strong", [row.ticker_verificado, label].filter(Boolean).join(" · "), "font-bold");
+          text(li, "span", row.nome || "", "mt-1 text-xs text-muted");
+        } else {
+          text(li, "strong", row.nome || "Fundo", "font-bold");
+          text(li, "span", [row.tipo_cvm, row.cnpj, row.situacao].filter(Boolean).join(" · "), "mt-1 text-xs text-muted");
+        }
         li.addEventListener("pointerdown", (e) => e.preventDefault());
         li.addEventListener("mousedown", (e) => e.preventDefault());
         li.addEventListener("click", () => chooseSuggestion(row));
@@ -231,6 +267,8 @@ async function openProfile(row, statusId = "estadoBusca") {
   clearProfile();
   const id = profileId;
   message(statusId, "Abrindo o fundo selecionado…");
+  const marketTicker = String(row.ticker_verificado || "").toUpperCase();
+  if (marketTickers.has(marketTicker)) loadMarket(marketTicker, id);
   try {
     const path = row.ticker_verificado ? "/ativos/" + encodeURIComponent(row.ticker_verificado) : "/fundos/" + encodeURIComponent(row.cnpj) + "/reforma";
     const data = await api(path);
@@ -258,8 +296,11 @@ async function openProfile(row, statusId = "estadoBusca") {
     source(sources, "LC 214: regras de enquadramento do fundo", data.reforma.fundo.fonte);
     el("perfil").hidden = false;
     el("simulador").hidden = selected !== "MXRF11";
-    el("nomeAtivo").tabIndex = -1; el("nomeAtivo").focus({ preventScroll: true });
-    el("perfil").scrollIntoView?.({ block: "start" });
+    el("irSimulador").hidden = selected !== "MXRF11"; el("irSimuladorMercado").hidden = selected !== "MXRF11";
+    const destination = marketTickers.has(marketTicker) ? ["mercadoFiiTitulo", "painelMercadoFii"] : ["nomeAtivo", "perfil"];
+    const heading = el(destination[0]);
+    heading.tabIndex = -1; heading.focus({ preventScroll: true });
+    el(destination[1]).scrollIntoView?.({ block: "start" });
     message(statusId, "Fundo selecionado.");
     loadHistory(row.cnpj, id);
   } catch (err) {
@@ -671,4 +712,113 @@ function drawProjection(raw, payload) {
   text(legend,"span","Linha contínua: saldo bruto projetado");
   text(legend,"span","Linha tracejada: total acumulado de aportes");
   enhanceChart(chart,svg,{type:"line",title:"Saldo e aportes por mês",categories:points.map((p)=>"Mês "+p.month),series:[{name:"Saldo bruto projetado",data:points.map((p)=>p.balance)},{name:"Aportes acumulados",data:points.map((p)=>p.contributed),dashStyle:"Dash"}],format:"brl"});
+}
+
+function resetMarket() {
+  el("painelMercadoFii").hidden = true; el("irSimuladorMercado").hidden = true;
+  el("metricasMercadoFii").hidden = true;
+  el("metricasMercadoFii").replaceChildren();
+  el("figFechamentosFii").hidden = true;
+  el("graficoFechamentosFii").hidden = true;
+  clearChart(el("graficoFechamentosFii"));
+  el("listaFechamentosFii").hidden = true;
+  el("listaFechamentosFii").open = false;
+  el("linhasFechamentosFii").replaceChildren();
+  for (const id of ["legendaFechamentosFii", "avisoMercadoFii", "estadoMercadoFii"]) message(id, "");
+}
+
+function marketDate(value, missing = "Horário da cotação não informado") {
+  if (typeof value !== "string") return missing;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return date(value) + " · horário não informado";
+  if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return "Fuso do horário da cotação não informado";
+  const instant = new Date(value);
+  return Number.isNaN(instant.getTime()) ? missing : marketTime.format(instant) + " · horário de Brasília";
+}
+
+function marketReference(value) {
+  if (typeof value !== "string") return null;
+  const day = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(value);
+  if (day && Number.isFinite(Date.parse(day[1]))) return date(day[1]);
+  const month = /^(\d{4})-(\d{2})$/.exec(value);
+  return month ? month[2] + "/" + month[1] : null;
+}
+
+function positive(raw, allowZero = true) {
+  const n = chartNumber(raw);
+  return n != null && (allowZero ? n >= 0 : n > 0) ? n : null;
+}
+
+async function loadMarket(ticker, id) {
+  const panel = el("painelMercadoFii");
+  panel.hidden = false;
+  message("mercadoFiiTitulo", "Mercado • " + ticker);
+  message("estadoMercadoFii", "Carregando dados de mercado…");
+  marketRequest = new AbortController();
+  try {
+    const data = await api("/mercado/fiis/" + encodeURIComponent(ticker), {signal:marketRequest.signal});
+    if (id !== profileId) return;
+    if (data.ticker !== ticker) throw Error("Dados de outro ativo.");
+    renderMarket(data);
+  } catch (error) {
+    if (id !== profileId || error.name === "AbortError") return;
+    renderMarket({quote:null, indicators:null, historical:[]}, true);
+  }
+}
+
+function renderMarket(data, connectionFailed = false) {
+  const quote = data.quote || {};
+  const indicators = data.indicators || {};
+  const price = positive(quote.preco_brl, false);
+  const pvp = positive(indicators.p_vp);
+  const dy = positive(indicators.dividend_yield_12m_pct);
+  const pl = positive(indicators.patrimonio_liquido_brl);
+  const ref = marketReference(indicators.data_referencia);
+  const delay = data.atraso;
+  const arrival = typeof delay === "string" && delay.trim() && /\s/.test(delay.trim()) ? delay.trim() :
+    "Atraso da cotação não informado; não trate como tempo real.";
+  const metrics = el("metricasMercadoFii");
+  metrics.hidden = false;
+  metrics.replaceChildren();
+  const close = positive(data.ultimo_fechamento?.fechamento_brl, false);
+  const closeDate = marketReference(data.ultimo_fechamento?.data);
+  const priceCard = price !== null
+    ? ["Cotação", formatBRL(price), marketDate(quote.data_hora_provedor) + ". " + arrival]
+    : close !== null && closeDate
+      ? ["Último fechamento", formatBRL(close), "Pregão: " + closeDate + ". Cotação intradiária e horário: indisponíveis."]
+      : ["Cotação", null, "Cotação e horário indisponíveis nesta consulta."];
+  const items = [
+    priceCard,
+    ["P/VP", pvp === null ? null : perc.format(pvp) + "×", "Preço / valor patrimonial por cota."],
+    ["Dividend yield · 12 meses", dy === null ? null : perc.format(dy) + "%", "Percentual informado pela fonte, não é previsão."],
+    ["Patrimônio líquido", pl === null ? null : formatBRL(pl), "Valor contábil do fundo informado pela fonte."],
+  ];
+  for (const [index, [label, value, note]] of items.entries()) {
+    const card = text(metrics, "div", "", "fii-market-metric");
+    text(card, "span", label, "text-sm font-semibold text-muted");
+    text(card, "strong", value ?? "Indisponível");
+    text(card, "p", note + (index !== 0 && value !== null ? (ref ? " Referência: " + ref + "." : " Referência não informada.") : ""));
+  }
+  const raw = Array.isArray(data.historical) ? data.historical.slice(-400) : [];
+  const series = datedSeries(raw.map((d) => ({data:d.data,valor:positive(d.fechamento_brl,false)})));
+  el("figFechamentosFii").hidden = false;
+  if (!series.length) {
+    message("legendaFechamentosFii", "Nenhum fechamento diário disponível nesta consulta.");
+  } else {
+    const first = series[0], last = series.at(-1);
+    message("legendaFechamentosFii", "Fechamentos publicados por brapi.dev, de " + date(first.data) + " a " + date(last.data) + " · frequência diária.");
+    const chart = el("graficoFechamentosFii");
+    const fallback = drawHistory(series, "Fechamento diário de mercado (R$)", formatBRL, date, chart);
+    enhanceChart(chart, fallback, {type:"line",title:"Fechamentos diários de mercado",categories:series.map((row)=>date(row.data)),series:[{name:"Fechamento de mercado",data:series.map((row)=>row.valor)}],format:"brl"});
+    el("listaFechamentosFii").hidden = false;
+    for (const row of series.slice(-6).reverse()) text(el("linhasFechamentosFii"), "li", date(row.data) + " · " + formatBRL(row.valor));
+  }
+  const partial = [price,pvp,dy,pl].some((v)=>v===null) || !series.length;
+  const parts = data.fontes || {};
+  const cached = Object.values(parts).some((part) => part?.cache_desatualizado);
+  const checked = typeof data.atualizado_em === "string" ? marketDate(data.atualizado_em, "") : "";
+  message("estadoMercadoFii", connectionFailed ? "Não foi possível consultar o mercado. Cadastro, histórico CVM e simulação continuam separados." : partial ? "Alguns dados de mercado não estão disponíveis neste momento." : "Dados de mercado recebidos.");
+  const notes = [data.aviso || "Dados informativos de brapi.dev. Fechamentos não são o valor patrimonial por cota mensal da CVM."];
+  if (checked) notes.push("Consulta à fonte: " + checked + " (não é o horário do pregão).");
+  if (cached) notes.push("Parte dos dados veio de um cache anterior.");
+  message("avisoMercadoFii", notes.join(" "));
 }

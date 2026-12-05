@@ -11,12 +11,15 @@ from fundos import consultar, obter_snapshot, normalizar_cnpj, CALCULADORA
 
 router = APIRouter(tags=["Ativos e simulações"])
 RELATORIO_MXRF = "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1399950#page=2"
+INFORME_HGLG = "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cod_neg=HGLG11&id=1397199"
 GESTORA_MXRF = "https://www.xpasset.com.br/fundos/maxi-renda/"
 IR_RFB = "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/renda-variavel/fundos-de-investimento-no-brasil"
 IR_LEI = "https://www.planalto.gov.br/ccivil_03/leis/l8668.htm#art18"
 PERFIL = {
     "MXRF11": {"ticker": "MXRF11", "cnpj": "97521225000125", "nome": "Maxi Renda FII", "tipo": "FII",
                "fonte_identificacao": RELATORIO_MXRF},
+    "HGLG11": {"ticker": "HGLG11", "cnpj": "11728688000147", "nome": "Pátria Log FII", "tipo": "FII",
+               "fonte_identificacao": INFORME_HGLG},
 }
 POR_CNPJ = {a["cnpj"]: t for t, a in PERFIL.items()}
 CENTAVO = Decimal("0.01")
@@ -90,7 +93,8 @@ def consultar_ativo(ticker: str):
     ativo = PERFIL.get(ticker.upper())
     if ativo is None:
         raise HTTPException(404, "Ticker não verificado no catálogo inicial. Use a busca CVM por nome.")
-    return {"ativo": ativo, "taxas": taxas_mxrf(), **consultar(ativo["cnpj"])}
+    taxas = taxas_mxrf() if ativo["ticker"] == "MXRF11" else None
+    return {"ativo": ativo, "taxas": taxas, **consultar(ativo["cnpj"])}
 
 
 class VendaFII(BaseModel):
@@ -110,7 +114,7 @@ def moeda(v):
 def simular_venda(entrada: VendaFII):
     """Estimativa educacional de IR bruto de uma venda isolada, sem apuração fiscal."""
     ativo = PERFIL.get(entrada.ticker.upper())
-    if ativo is None:
+    if ativo is None or ativo["ticker"] != "MXRF11":
         raise HTTPException(422, "Nesta POC, a simulação tem fonte validada apenas para MXRF11.")
     if entrada.operacao != "venda_em_bolsa":
         raise HTTPException(422, "Resgate e amortização não são vendas em bolsa. A POC não simula essa operação.")

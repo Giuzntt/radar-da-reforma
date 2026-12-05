@@ -33,7 +33,7 @@ def sugerir(
         raise HTTPException(422,"Digite ao menos dois caracteres válidos.")
     compacto = "".join(pedacos)
     pref = [
-        {"ticker_verificado": ticker, "cnpj": a["cnpj"], "nome": a["nome"], "tipo_cvm": a["tipo"],
+        {"ticker_verificado": ticker, "cnpj": a["cnpj"], "nome": a["nome"], "tipo_cvm": a["tipo"], "tipo_rotulo": "Fundo imobiliário" if a["tipo"]=="FII" else a["tipo"],
          "situacao": "Consulte ao abrir", "fonte": a["fonte_identificacao"]}
         for ticker,a in PERFIL.items()
         if len(pedacos)==1 and ticker.lower().startswith(compacto) and (tipo is None or a["tipo"]==tipo) and not somente_ativos
@@ -62,7 +62,7 @@ def sugerir(
                            r["registro"]!="fundo", len(normal), normal, cnpj)
                 if melhor is None or ranking<melhor[0]:
                     melhor = (ranking, {"ticker_verificado": POR_CNPJ.get(cnpj), "cnpj": cnpj, "nome":r["nome"],
-                                       "tipo_cvm":r["tipo_cvm"],"situacao":r["situacao"]})
+                                       "tipo_cvm":r["tipo_cvm"],"tipo_rotulo":"Fundo imobiliário" if re.search(r"\bFII\b",r["tipo_cvm"],re.I) else r["tipo_cvm"],"situacao":r["situacao"]})
             if melhor:
                 yield melhor
 
