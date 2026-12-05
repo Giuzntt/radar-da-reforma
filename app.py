@@ -15,6 +15,7 @@ from ativos import router as ativos_router
 from mercado import router as mercado_router
 from historico import router as historico_router
 from rtc import router as rtc_router
+from carteira import router as carteira_router
 from descoberta import router as descoberta_router
 from projecao import router as projecao_router
 from coleta_publica import router as coleta_router
@@ -22,7 +23,7 @@ from brapi_fii import router as brapi_fii_router
 
 app = FastAPI(
     title="Radar da Reforma",
-    version="0.9.2",
+    version="0.9.3",
     description="POC informativa com corpus oficial curado. Não é orientação fiscal. Não envie dados pessoais.",
 )
 app.include_router(fundos_router)
@@ -30,6 +31,7 @@ app.include_router(ativos_router)
 app.include_router(mercado_router)
 app.include_router(historico_router)
 app.include_router(rtc_router)
+app.include_router(carteira_router)
 app.include_router(descoberta_router)
 app.include_router(projecao_router)
 app.include_router(coleta_router)
@@ -78,7 +80,7 @@ def demo():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","versao":"0.9.2","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+    return {"status":"ok","versao":"0.9.3","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
 
 
 @app.get("/assets/demo.css", include_in_schema=False)

@@ -157,3 +157,24 @@ html.dark .apexcharts-legend-text {color:var(--rada-muted)!important}
   .search-validation {@apply col-span-full px-3 text-sm font-semibold text-brand;}
   .search-input[aria-invalid=true] {border-color:var(--rada-brand);outline:1px solid var(--rada-brand);}
 }
+
+@layer components {
+  .section-tabs:has([aria-controls="painelCarteira"]) {@apply sm:grid-cols-3 lg:grid-cols-5;}
+  .portfolio-header {@apply flex flex-wrap items-start justify-between gap-3;}
+  .portfolio-kicker {@apply mb-1 text-xs font-bold tracking-wide text-brand uppercase;}
+  .portfolio-group {@apply min-w-0 rounded-xl border border-line bg-tint p-4 sm:p-5;}
+  .portfolio-fields {@apply grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3;}
+  .portfolio-fields input, .portfolio-fields select {@apply mt-1;}
+  .portfolio-check {@apply flex min-h-11 items-center gap-2;}
+  .portfolio-check input {@apply min-h-0 size-5 shrink-0 accent-brand;}
+  .portfolio-row {@apply grid items-end gap-2 rounded-lg border border-line bg-card p-3 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,11rem)_auto];}
+  .portfolio-row input {@apply mt-1;}
+  .portfolio-row button {@apply justify-self-start sm:justify-self-end;}
+}
+
+@layer components {
+  .portfolio-add {@apply grid items-end gap-2 sm:grid-cols-[minmax(0,18rem)_auto] sm:justify-start;}
+  .portfolio-add label {@apply mb-0;}
+  .portfolio-row {@apply sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))_auto];}
+  .portfolio-row label {@apply mb-0;}
+}

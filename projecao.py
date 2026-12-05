@@ -38,5 +38,7 @@ def simular_aportes(entrada:Aportes):
             "montante_bruto":moeda(saldo),"aportes_totais":moeda(aportes),"ganho_bruto":moeda(saldo-aportes),
             "taxa_mensal_percentual":str(taxa_mensal),"percurso":percurso,
             "premissas":{"taxa_aa_percentual":str(entrada.taxa_aa),"reforco":"fim_de_cada_mes","tipo":"taxa_hipotetica_constante"},
+            "ibs_cbs":{"status":"nao_calculado","valor":None,"rota_cenario":"/carteiras/simulacao",
+                       "motivo":"Aporte e saldo projetado não são base desta calculadora de regime regular. Simule apenas um serviço não financeiro separado, se aplicável."},
             "aviso":"Projeção bruta e hipotética. A taxa foi escolhida por você; não é taxa futura do Tesouro. Não considera IR, IOF, custódia, inflação ou marcação a mercado.",
         }

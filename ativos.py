@@ -133,7 +133,7 @@ def simular_venda(entrada: VendaFII):
         "ir": {"aliquota_percentual": "20.00", "incidencia": "ganho líquido positivo nesta venda", "fontes": [IR_RFB, IR_LEI]},
         "ibs_cbs": {"valor": None, "status": "nao_calculado",
                     "motivo": "A simulação estima o IR do cotista. A calculadora da Receita é para IBS/CBS/IS de operações do regime regular, não para apurar IR sobre venda de cotas.",
-                    "calculadora_receita": CALCULADORA},
+                    "calculadora_receita": CALCULADORA, "rota_cenario": "/carteiras/simulacao"},
         "taxas": taxas_mxrf(),
         "limites": ["Simulação educativa, não é DARF nem apuração mensal.",
                     "Use o custo total das cotas vendidas, ajustado por eventos aplicáveis e com os custos de compra pertinentes.",

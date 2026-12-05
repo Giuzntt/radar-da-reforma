@@ -105,10 +105,10 @@ def _versao(valor):
     return valor if isinstance(valor, str) and re.fullmatch(r"[a-zA-Z0-9._+:-]{1,60}", valor) else None
 
 
-def _chamar_motor(base_url):
+def _chamar_motor(base_url, entrada=ENTRADA):
     req = Request(
         _url_motor(base_url),
-        data=json.dumps(ENTRADA, ensure_ascii=False).encode("utf-8"),
+        data=json.dumps(entrada, ensure_ascii=False).encode("utf-8"),
         method="POST",
         headers={"Content-Type": "application/json", "Accept": "application/json"},
     )
