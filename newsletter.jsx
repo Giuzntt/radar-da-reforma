@@ -23,7 +23,10 @@ async function read(url,signal){
 }
 
 function Original({source,children}){
-  return source?.url?<a className="source-link break-words text-sm" target="_blank" rel="noreferrer" href={source.url}>{children||source.nome} <span aria-hidden="true">↗</span></a>:null;
+  let url;
+  try{url=new URL(source?.url);}catch{return null;}
+  const aprovados=new Set(['www.kinea.com.br','www.xpasset.com.br','realestate.patria.com','dados.cvm.gov.br']);
+  return url.protocol==='https:' && !url.username && !url.password && !url.port && aprovados.has(url.hostname)?<a className="source-link break-words text-sm" target="_blank" rel="noreferrer" href={source.url}>{children||source.nome} <span aria-hidden="true">↗</span></a>:null;
 }
 function Badge({children}){return <span className="inline-flex max-w-full rounded-md border border-line bg-tint px-2.5 py-1 text-xs font-bold text-brand">{children}</span>;}
 function Dado({title,value}){return <div className="min-w-0 rounded-lg border border-line bg-card p-3"><dt className="text-xs font-semibold text-muted">{title}</dt><dd className="mt-1 text-lg font-bold tabular-nums">{value}</dd></div>;}
@@ -95,8 +98,8 @@ export function NewsletterPage({ticker,ThemeButton}) {
               <Dado title="Data-base (com direito)" value={dataBR(nov.data_base)}/><Dado title="Competência" value={competencia(nov.competencia)}/>
             </dl>
             <p className="mt-3 text-xs text-muted">Competência e mês do pagamento são diferentes. A data informada não comprova crédito na conta.</p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1"><Original source={nov.fonte}>Abrir aviso de rendimento</Original><span className="text-xs text-muted">{nov.origem_dados==='aviso_original'?'Lido do documento original':'Cópia verificada'}</span></div>
-          </>:<p className="mt-3 text-sm text-muted">A curadoria não tem pagamento verificado para este mês. Isso não significa que o fundo não vai pagar.</p>}
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1"><Original source={nov.fonte}>Abrir aviso de rendimento</Original><span className="text-xs text-muted">{nov.origem_dados==='aviso_original'?'Lido do documento original':'Aviso conferido no site da gestora'}</span></div>
+          </>:<p className="mt-3 text-sm text-muted">Ainda não confirmamos o pagamento deste mês em uma fonte aprovada. Isso não significa que o fundo não vai pagar.</p>}
         </section>
         <section aria-labelledby="situacao-fundo" className="rounded-xl border border-line bg-card p-5 shadow-xs">
           <div className="flex flex-wrap items-center gap-2"><h2 id="situacao-fundo" className="text-lg font-bold">Retrato do fundo</h2><Badge>Informe mensal CVM · não é cotação</Badge></div>
@@ -116,8 +119,8 @@ export function NewsletterPage({ticker,ThemeButton}) {
             <label htmlFor="filtrar-boletim" className="sr-only">Filtrar comunicados</label><select className="dash-select" id="filtrar-boletim" value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="todos">Todos os documentos</option><option value="rendimentos">Rendimentos</option><option value="documentos">Relatórios da gestão</option></select>
           </div>
           <ul className="mt-3 divide-y divide-line">{events.map(e=><li key={e.id} className="py-3">
-            <div className="flex flex-wrap items-center gap-2"><Badge>{e.tipo}</Badge><span className="text-xs text-muted">{e.referencia.length===7?'Competência: '+competencia(e.referencia):'Data da informação: '+dataBR(e.referencia)}</span></div>
-            <h3 className="mt-1 text-sm font-bold">{e.titulo}</h3><p className="mt-1 text-sm text-muted">{e.resumo}</p><p className="mt-1"><Original source={e.fonte}/> {e.origem&&<span className="ml-2 text-xs text-muted">{e.origem==='aviso_original'?'Leitura da fonte':'Cópia verificada'}</span>}</p>
+            <div className="flex flex-wrap items-center gap-2"><Badge>{e.tipo}</Badge><span className="text-xs text-muted">{!e.referencia?'Consulta à gestora':e.referencia.length===7?'Competência: '+competencia(e.referencia):'Data da informação: '+dataBR(e.referencia)}</span></div>
+            <h3 className="mt-1 text-sm font-bold">{e.titulo}</h3><p className="mt-1 text-sm text-muted">{e.resumo}</p><p className="mt-1"><Original source={e.fonte}/> {e.origem&&<span className="ml-2 text-xs text-muted">{e.origem==='aviso_original'?'Leitura da fonte':'Aviso da gestora verificado'}</span>}</p>
           </li>)}</ul>
           {!events.length&&<p className="mt-3 text-sm text-muted">Não há documento desta categoria no recorte.</p>}
         </section>

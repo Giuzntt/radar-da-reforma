@@ -98,5 +98,5 @@ def test_catalogo_fiis_marca_cache_ou_fallback_sem_inventar_atualizacao():
         r = client.get("/fundos/catalogo-fiis?q=mxr").json()
         assert r["status"] == "catalogo_verificado" and r["coletado_em"] is None
         assert [x["ticker_verificado"] for x in r["fundos"]] == ["MXRF11"]
-        assert r["fundos"][0]["fonte_ticker"].startswith("https://fnet.bmfbovespa.com.br/")
+        assert r["fundos"][0]["fonte_ticker"].startswith("https://www.xpasset.com.br/")
         assert client.get("/fundos/catalogo-fiis?limite=41").status_code == 422

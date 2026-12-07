@@ -74,8 +74,8 @@ function Events({feed,selected,onSelect,collapsed,onToggle}) {
         <strong className="text-xs text-brand">{e.ativo}</strong><span className="min-w-0 flex-1 text-xs font-semibold">{e.tipo}</span><Chip variant={e.natureza==='simulado'?'amber':'blue'}>{e.natureza==='simulado'?'Simulado':'Oficial'}</Chip>
       </button></li>)}
       </ul>
-      {event && <div className="mt-3 rounded-lg border border-line bg-card p-3" aria-live="polite"><p className="text-sm font-bold">{event.titulo} · {referenceDate(event.referencia)}</p><p className="mt-1 text-sm text-muted">{event.descricao}</p>
-        {event.url ? <a className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand underline" href={event.url} target="_blank" rel="noreferrer">Abrir documento original · {event.origem}<Icon name="external"/></a> : <p className="mt-2 text-xs text-muted">{event.origem} · sem ação real</p>}</div>}
+      {event && <div className="mt-3 rounded-lg border border-line bg-card p-3" aria-live="polite"><p className="text-sm font-bold">{event.titulo}{event.referencia?' · '+referenceDate(event.referencia):''}</p><p className="mt-1 text-sm text-muted">{event.descricao}</p>
+        {event.url ? <a className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand underline" href={event.url} target="_blank" rel="noreferrer">Abrir site oficial · {event.origem}<Icon name="external"/></a> : <p className="mt-2 text-xs text-muted">{event.origem} · sem ação real</p>}</div>}
     </div>
   </section>;
 }

@@ -37,8 +37,8 @@ def test_agenda_nao_mistura_documentos_e_exemplos():
     real = [e for e in body["eventos"] if e["natureza"] == "oficial"]
     simulados = [e for e in body["eventos"] if e["natureza"] == "simulado"]
     assert len(real) == 1 and real[0]["ativo"] == "HGLG11"
-    assert real[0]["referencia"] == "2026-10"
-    assert real[0]["url"].endswith("id=1390465")
+    assert real[0]["referencia"] is None
+    assert real[0]["url"] == "https://realestate.patria.com/tijolo/hglg11/documentos/"
     assert len(simulados) == 2 and all(e["url"] is None for e in simulados)
 
 

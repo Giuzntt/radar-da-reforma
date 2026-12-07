@@ -4,7 +4,7 @@ const el = (id) => document.getElementById(id);
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const perc = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
 const panels = { carteira: "painelCarteira", fundos: "painelFundos", tesouro: "painelTesouro", fontes: "painelFontes", calculadora: "painelCalculadora" };
-const hosts = new Set(["fnet.bmfbovespa.com.br", "www.xpasset.com.br", "www.planalto.gov.br", "planalto.gov.br", "dados.cvm.gov.br", "www.tesourotransparente.gov.br"]);
+const hosts = new Set(["www.xpasset.com.br", "www.kinea.com.br", "realestate.patria.com", "www.planalto.gov.br", "planalto.gov.br", "dados.cvm.gov.br", "www.tesourotransparente.gov.br"]);
 let selected = "", searchId = 0, profileId = 0, simulationId = 0, treasuryId = 0, managerId = 0;
 let treasuryRequested = false, publicationsRequested = false;
 let treasuryData = null, projecaoId = 0;
@@ -330,7 +330,7 @@ async function openProfile(row, statusId = "estadoBusca") {
       text(para, "strong", "Administração: " + formatRate(fee.percentual_aa));
       text(para, "span", " • " + fee.referencia + ". É despesa do fundo.", "text-muted");
       text(info, "p", "Taxa de resgate não se aplica à venda em bolsa. Despesas de negociação dependem da operação.", "text-sm text-muted");
-      source(sources, "Relatório do fundo: taxa de administração", fee.fonte);
+      source(sources, "Fonte da gestora: taxa de administração", fee.fonte);
     } else {
       text(info, "p", "Taxas ainda não verificadas nesta POC. Consulte os informes e o regulamento do fundo.", "text-sm text-muted");
     }

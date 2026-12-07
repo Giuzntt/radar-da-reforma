@@ -7,32 +7,28 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
-from ativos import PERFIL
-from proventos_publicos import consultar_publicado
+from ativos import PERFIL, GESTORA_MXRF
+from fontes_aprovadas import DOCUMENTOS_HGLG, fonte_aprovada
 
 router = APIRouter(tags=["Newsletter de ativos"])
 TZ = ZoneInfo("America/Sao_Paulo")
 EDICAO = "2026-12-07"
-FUNDO_NET = "https://fnet.bmfbovespa.com.br/fnet/publico/"
 AVISO_KNCR = "https://www.kinea.com.br/wp-content/uploads/2026/12/KNCR_Aviso-aos-Cotistas_11-2026.pdf#page=1"
 
 
-def aviso(doc, valor, competencia, base, pagamento, origem="Fundos.NET"):
+def aviso_kinea():
     return {
-        "documento_id": doc, "tipo": "rendimento", "valor_por_cota": valor, "moeda": "BRL",
-        "origem_dados": "copia_verificada", "extraido_em": None,
-        "data_informacao": base, "data_base": base, "pagamento": pagamento, "competencia": competencia,
-        "fonte": {"nome": origem, "url": AVISO_KNCR if origem == "Kinea" else f"{FUNDO_NET}exibirDocumento?id={doc}&cvm=true"},
+        "documento_id": "kinea-kncr-aviso-2026-11", "tipo": "rendimento", "valor_por_cota": "1.00", "moeda": "BRL",
+        "origem_dados": "gestora_verificada", "extraido_em": None,
+        "data_informacao": "2026-11-30", "data_base": "2026-11-30", "pagamento": "2026-12-11",
+        "competencia": "2026-11", "fonte": {"nome": "Kinea", "url": AVISO_KNCR},
     }
 
 
 BOLETINS = {
     "KNCR11": {
         "sobre": "FII de recebíveis imobiliários, com foco em CRIs predominantemente pós-fixados.",
-        "proventos": (
-            aviso(1397542, "1.00", "2026-11", "2026-11-30", "2026-12-11", "Kinea"),
-            aviso(1365624, "1.10", "2026-10", "2026-10-30", "2026-11-13"),
-        ),
+        "proventos": (aviso_kinea(),),
         "documentos": ({
             "id": "kinea-kncr-2026-10", "tipo": "Carta do gestor", "referencia": "2026-10",
             "titulo": "Kinea detalha a carteira de crédito e o caixa no fim de outubro",
@@ -42,33 +38,28 @@ BOLETINS = {
     },
     "MXRF11": {
         "sobre": "FII de recebíveis com operações em CRIs, cotas de FIIs e permutas financeiras.",
-        "proventos": (
-            aviso(1397211, "0.095", "2026-11", "2026-11-30", "2026-12-14"),
-            aviso(1365016, "0.095", "2026-10", "2026-10-30", "2026-11-16"),
-        ),
+        "proventos": (),
         "documentos": ({
-            "id": "fnet-1399950", "tipo": "Relatório gerencial", "referencia": "2026-10",
-            "titulo": "Maxi Renda relata mudanças na carteira de recebíveis",
-            "resumo": "O relatório de outubro detalha vendas de créditos, reforços de posições e novas aquisições de CRIs. A gestão também descreve a carteira de permutas financeiras.",
-            "fonte": {"nome": "XP Asset · Fundos.NET", "url": f"{FUNDO_NET}downloadDocumento?id=1399950"},
+            "id": "xp-mxrf-oficial", "tipo": "Página da gestora", "referencia": None,
+            "titulo": "Maxi Renda: informações e documentos oficiais",
+            "resumo": "A XP Asset mantém seções de características, relatórios, rendimentos e comunicados. O Radar ainda não verificou o aviso deste mês em uma fonte alternativa aprovada.",
+            "fonte": {"nome": "XP Asset", "url": GESTORA_MXRF},
         },),
     },
     "HGLG11": {
         "sobre": "FII de imóveis logísticos e industriais.",
-        "proventos": (
-            aviso(1397199, "1.17", "2026-11", "2026-11-30", "2026-12-14"),
-        ),
+        "proventos": (),
         "documentos": ({
-            "id": "fnet-1390465", "tipo": "Relatório gerencial", "referencia": "2026-10",
-            "titulo": "Pátria comenta ocupação e movimentações de locatários",
-            "resumo": "O relatório de outubro descreve a saída de um locatário no Extrema II e reporta vacância física de 2,9% no mês. O dado não é cotação.",
-            "fonte": {"nome": "Pátria · Fundos.NET", "url": f"{FUNDO_NET}downloadDocumento?id=1390465"},
+            "id": "patria-hglg-documentos", "tipo": "Página da gestora", "referencia": None,
+            "titulo": "HGLG11: documentos no site da Pátria",
+            "resumo": "O índice oficial da gestora reúne relatórios, comunicados e rendimentos. O Radar ainda não verificou o aviso deste mês em uma fonte alternativa aprovada.",
+            "fonte": {"nome": "Pátria", "url": DOCUMENTOS_HGLG},
         },),
     },
 }
 
 
-def construir_newsletter(ticker: str, hoje: date, aviso_original: dict | None = None) -> dict:
+def construir_newsletter(ticker: str, hoje: date) -> dict:
     ticker = ticker.strip().upper()
     if ticker not in BOLETINS:
         raise HTTPException(404, "Ativo ainda sem cobertura na newsletter do Radar.")
@@ -78,8 +69,7 @@ def construir_newsletter(ticker: str, hoje: date, aviso_original: dict | None = 
     data_atual = hoje.isoformat()
     # O snapshot não prova que o valor entrou na conta, nem que não houve
     # novos avisos desde a curadoria.
-    proventos = [p | aviso_original if aviso_original and p["documento_id"] == aviso_original["documento_id"] else p
-                 for p in boletim["proventos"]]
+    proventos = [p for p in boletim["proventos"] if fonte_aprovada(p["fonte"]["url"])]
     proventos.sort(key=lambda p: p["pagamento"], reverse=True)
     agenda = [p for p in proventos if p["pagamento"].startswith(mes + "-")]
     futuro = [p for p in agenda if p["pagamento"] >= data_atual]
@@ -95,7 +85,7 @@ def construir_newsletter(ticker: str, hoje: date, aviso_original: dict | None = 
             "pagamentos_no_mes": agenda,
         },
         "proventos": proventos,
-        "documentos": boletim["documentos"],
+        "documentos": [d for d in boletim["documentos"] if fonte_aprovada(d["fonte"]["url"])],
         "historico_cvm": f"/fundos/{ativo['cnpj']}/historico",
     }
 
@@ -103,8 +93,7 @@ def construir_newsletter(ticker: str, hoje: date, aviso_original: dict | None = 
 @router.get("/api/newsletter/{ticker}")
 def newsletter_json(ticker: str):
     """Resumo editorial e rendimentos publicados (sem cotações ou envio de e-mails)."""
-    chave = ticker.strip().upper()
-    return construir_newsletter(chave, datetime.now(TZ).date(), consultar_publicado(chave) if chave in BOLETINS else None)
+    return construir_newsletter(ticker, datetime.now(TZ).date())
 
 
 @router.get("/newsletter", response_class=HTMLResponse, include_in_schema=False)
