@@ -10,18 +10,17 @@ from busca import normalizar
 from fundos import consultar, obter_snapshot, normalizar_cnpj, CALCULADORA
 
 router = APIRouter(tags=["Ativos e simulações"])
-RELATORIO_MXRF = "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1399950#page=2"
-INFORME_HGLG = "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cod_neg=HGLG11&id=1397199"
+GESTORA_HGLG = "https://realestate.patria.com/tijolo/hglg11/"
 GESTORA_MXRF = "https://www.xpasset.com.br/fundos/maxi-renda/"
 IR_RFB = "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/renda-variavel/fundos-de-investimento-no-brasil"
 IR_LEI = "https://www.planalto.gov.br/ccivil_03/leis/l8668.htm#art18"
 PERFIL = {
     "MXRF11": {"ticker": "MXRF11", "cnpj": "97521225000125", "nome": "Maxi Renda FII", "tipo": "FII",
-               "fonte_identificacao": RELATORIO_MXRF},
+               "fonte_identificacao": GESTORA_MXRF},
     "KNCR11": {"ticker": "KNCR11", "cnpj": "16706958000132", "nome": "Kinea Rendimentos Imobiliários", "tipo": "FII",
                "fonte_identificacao": "https://www.kinea.com.br/wp-content/uploads/2026/12/KNCR_Aviso-aos-Cotistas_11-2026.pdf#page=1"},
     "HGLG11": {"ticker": "HGLG11", "cnpj": "11728688000147", "nome": "Pátria Log FII", "tipo": "FII",
-               "fonte_identificacao": INFORME_HGLG},
+               "fonte_identificacao": GESTORA_HGLG},
 }
 POR_CNPJ = {a["cnpj"]: t for t, a in PERFIL.items()}
 CENTAVO = Decimal("0.01")
@@ -77,8 +76,8 @@ def buscar_fundos(
 def taxas_mxrf():
     return {
         "administracao": {
-            "percentual_aa": "0.90", "referencia": "Relatório gerencial de outubro de 2026",
-            "fonte": RELATORIO_MXRF,
+            "percentual_aa": "0.90", "referencia": "Página oficial da XP Asset",
+            "fonte": GESTORA_MXRF,
             "tratamento": "Despesa do fundo; não foi deduzida novamente do valor da venda.",
         },
         "resgate": {

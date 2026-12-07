@@ -36,10 +36,10 @@ A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem q
 
 O novo **Radar** usa Tailwind, os componentes shadcn/Radix do projeto e TanStack React Table para filtros, ordenação e seleção. A carteira de exemplo mostra valores sintéticos, não cotações. A aba Catálogo consulta `GET /fundos/catalogo-fiis` de verdade; IDs públicos selecionados entram no simulador de carteira já existente. A simulação e os links antigos em `/demo` continuam válidos.
 
-- `GET /radar/eventos`: curadoria inicial, com um relatório HGLG11 oficial e exemplos marcados como simulados; não é monitor de notícias ao vivo.
+- `GET /radar/eventos`: curadoria inicial, com o índice de documentos do HGLG11 da Pátria e exemplos marcados como simulados; não é monitor de notícias ao vivo.
 - `GET /radar/pregao`: estimativa da sessão regular baseada no ofício 055/2026 e no calendário de dezembro de 2026 da B3, no fuso de São Paulo. A interface consulta o estado a cada minuto. Fora da janela validada, retorna indisponível. Não detecta prorrogações, suspensões, eventos intradiários ou after-market.
 
-Para empacotar manualmente na Vercel, inclua `painel.html`, `painel_mercado.py`, `newsletter.html`, `newsletter.py`, `proventos_publicos.py`, `radar.svg`, o CSS compilado e `painel.js` (ou `painel.js.gz` gerado com `gzip -n -9 -c painel.js > painel.js.gz`) junto dos arquivos existentes.
+Para empacotar manualmente na Vercel, inclua `painel.html`, `painel_mercado.py`, `newsletter.html`, `newsletter.py`, `fontes_aprovadas.py`, `radar.svg`, o CSS compilado e `painel.js` (ou `painel.js.gz` gerado com `gzip -n -9 -c painel.js > painel.js.gz`) junto dos arquivos existentes.
 
 
 Na aba **Carteira**, **Casos de uso** abre três carteiras fictícias e editáveis: começar com FIIs, reforçar a carteira ou calcular IBS/CBS de um serviço não financeiro separado. No caso 3, revise o curso fictício e confirme o regime regular antes de clicar em **Simular cenário**. Aportes e tributos aparecem separados; não há cadastro ou armazenamento de dados de clientes.

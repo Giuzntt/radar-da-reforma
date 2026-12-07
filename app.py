@@ -109,7 +109,7 @@ def chatbot_css():
 
 @app.get("/assets/demo.js", include_in_schema=False)
 def demo_js():
-    return FileResponse(Path(__file__).with_name("demo.js"), media_type="text/javascript")
+    return FileResponse(Path(__file__).with_name("demo.js"), media_type="text/javascript", headers={"Cache-Control":"no-cache"})
 
 
 @app.get("/como-usar", response_class=HTMLResponse, include_in_schema=False)

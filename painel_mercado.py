@@ -3,6 +3,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter
+from fontes_aprovadas import DOCUMENTOS_HGLG, fonte_aprovada
 
 router = APIRouter(prefix="/radar", tags=["Painel Radar"])
 SAO_PAULO = ZoneInfo("America/Sao_Paulo")
@@ -13,14 +14,14 @@ INICIO, FIM = date(2026, 12, 1), date(2026, 12, 31)
 SEM_SESSAO = {date(2026, 12, d) for d in (24, 25, 31)}
 EVENTOS = (
     {
-        "id": "doc-hglg11-2026-10-1390465",
+        "id": "doc-hglg11-gestora",
         "ativo": "HGLG11",
-        "tipo": "Relatório gerencial",
-        "titulo": "Relatório gerencial de outubro",
-        "descricao": "Documento oficial da gestora. A competência é outubro, não a data do pregão.",
-        "referencia": "2026-10",
-        "origem": "Pátria · Fundos.NET",
-        "url": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390465",
+        "tipo": "Documentos da gestora",
+        "titulo": "Documentos do HGLG11",
+        "descricao": "Índice oficial da Pátria com relatórios, rendimentos e comunicados.",
+        "referencia": None,
+        "origem": "Pátria",
+        "url": DOCUMENTOS_HGLG,
         "natureza": "oficial",
     },
     {
@@ -78,4 +79,4 @@ def pregao():
 
 @router.get("/eventos")
 def eventos():
-    return {"modo": "curadoria", "verificado_em": "2026-12-07", "eventos": EVENTOS}
+    return {"modo": "curadoria", "verificado_em": "2026-12-07", "eventos": [e for e in EVENTOS if not e["url"] or fonte_aprovada(e["url"])]}
