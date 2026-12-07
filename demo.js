@@ -338,6 +338,10 @@ async function openProfile(row, statusId = "estadoBusca") {
     text(info, "p", data.reforma.prestador.resumo, "text-sm leading-relaxed text-muted");
     source(sources, "Cadastro na CVM", data.cadastro.fonte);
     source(sources, "LC 214: regras de enquadramento do fundo", data.reforma.fundo.fonte);
+    if (["KNCR11", "MXRF11", "HGLG11"].includes(marketTicker)) {
+      const boletim = text(info, "a", "Newsletter do ativo", "source-link block text-sm");
+      boletim.href = "/newsletter/" + marketTicker;
+    }
     const officialLabel = row.ticker_verificado || String(row.nome || "").replace(/[^\p{L}\p{N} .()&/+\-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 64);
     portfolioCandidate = officialLabel || null;
     el("adicionarCarteira").hidden = !portfolioCandidate;

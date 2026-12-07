@@ -5,6 +5,7 @@ import {Button} from './ui/button';
 import {Input} from './ui/input';
 import {Tabs, TabsList, TabsTrigger} from './ui/tabs';
 import {Content as TabsContent} from '@radix-ui/react-tabs';
+import {coberturaBoletim, NewsletterPage} from './newsletter';
 
 // Educational snapshot: tickers identify examples; all amounts, prices and distributions are fictitious.
 const positions = [
@@ -97,7 +98,7 @@ function AssetGrid({title,icon,rows,selected,update,events,onEvent,query,cat=fal
     globalFilterFn:(row,_col,value)=>norm([row.original.ticker,row.original.name,row.original.segment,row.original.cnpj].join(' ')).includes(norm(value)),
     columns:[
       {id:'pick',header:()=> <span className="sr-only">Seleção</span>,enableSorting:false,enableGlobalFilter:false,cell:({row})=><label className="m-0 inline-grid size-8 cursor-pointer place-items-center"><input className="dash-checkbox" type="checkbox" aria-label={'Selecionar '+(row.original.cnpj&&!row.original.verified ? row.original.name : row.original.ticker)} checked={row.getIsSelected()} onChange={()=>update(row.original)}/></label>},
-      {accessorKey:'ticker',header:cat?'Ativo / CNPJ':'Ativo / segmento',cell:({row:r})=>{const a=r.original;return <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5"><strong className="font-bold">{cat&&!a.verified?a.cnpj:a.ticker}</strong>{!cat&&<Chip>{a.subtype}</Chip>}<span className="text-xs text-muted">{cat?a.name:a.segment}</span></div>;}},
+      {accessorKey:'ticker',header:cat?'Ativo / CNPJ':'Ativo / segmento',cell:({row:r})=>{const a=r.original;return <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">{Object.hasOwn(coberturaBoletim,a.ticker)?<a className="font-bold text-brand underline underline-offset-2" href={'/newsletter/'+a.ticker} aria-label={'Newsletter de '+a.ticker}>{a.ticker}</a>:<strong className="font-bold">{cat&&!a.verified?a.cnpj:a.ticker}</strong>}{!cat&&<Chip>{a.subtype}</Chip>}<span className="text-xs text-muted">{cat?a.name:a.segment}</span></div>;}},
       ...(cat?[]:[
         {accessorKey:'units',header:'Quantidade'},
         {accessorKey:'mark',header:'Preço simulado',cell:ctx=>amount(ctx.getValue())},
@@ -194,7 +195,7 @@ function App(){
     <header className="border-b border-line bg-card">
       <div className="mx-auto flex max-w-[1450px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a href="/painel" aria-label="Radar: início" className="inline-flex items-center gap-2.5 text-ink"><img src="/assets/radar.svg" width="38" height="38" alt=""/><span><strong className="block text-xl leading-none font-extrabold tracking-tight">Radar</strong><span className="text-[11px] font-medium text-muted">Visão de ativos</span></span></a>
-        <div className="flex flex-wrap items-center gap-2"><MarketBadge status={market}/><ThemeButton/></div>
+        <div className="flex flex-wrap items-center gap-2"><MarketBadge status={market}/><Button asChild variant="outline"><a href="/newsletter">Newsletter</a></Button><ThemeButton/></div>
       </div>
     </header>
     <main id="painel-conteudo" className="mx-auto max-w-[1450px] space-y-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -240,4 +241,5 @@ function App(){
     </main>
   </div>;
 }
-createRoot(document.getElementById('painel-radar')).render(<App/>);
+const root = document.getElementById('painel-radar');
+createRoot(root).render(root.hasAttribute('data-boletim') ? <NewsletterPage ticker={root.dataset.boletim} ThemeButton={ThemeButton}/> : <App/>);

@@ -3,6 +3,8 @@
 @source "./demo.js";
 @source "./painel.jsx";
 @source "./painel.html";
+@source "./newsletter.html";
+@source "./newsletter.jsx";
 @source "./search-form.jsx";
 @source "./ui";
 @custom-variant dark (&:where(.dark, .dark *));

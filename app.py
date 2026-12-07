@@ -21,6 +21,7 @@ from projecao import router as projecao_router
 from coleta_publica import router as coleta_router
 from brapi_fii import router as brapi_fii_router
 from painel_mercado import router as painel_router
+from newsletter import router as newsletter_router
 
 app = FastAPI(
     title="Radar da Reforma",
@@ -38,6 +39,7 @@ app.include_router(projecao_router)
 app.include_router(coleta_router)
 app.include_router(brapi_fii_router)
 app.include_router(painel_router)
+app.include_router(newsletter_router)
 CORPUS = tuple(json.loads(line) for line in Path(__file__).with_name("corpus.jsonl").read_text(encoding="utf-8").splitlines() if line.strip())
 class Pergunta(BaseModel):
     pergunta: str = Field(min_length=3, max_length=800)
