@@ -42,7 +42,7 @@ def test_resgate_amortizacao_e_valores_invalidos():
 
 
 def test_demo_e_swagger():
-    assert client.get("/",follow_redirects=False).headers["location"]=="/demo"
+    assert client.get("/",follow_redirects=False).headers["location"]=="/painel"
     assert "Simule uma venda" in client.get("/demo").text
     assert client.get("/docs").status_code==200
 

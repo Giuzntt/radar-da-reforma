@@ -4,6 +4,7 @@ POC de consulta à reforma tributária do consumo (IBS/CBS), com foco em serviç
 
 - `POST /perguntar`: pergunta pública, com `data_referencia` opcional.
 - `GET /fundos/{cnpj}/reforma`: cadastro CVM + leitura documental da reforma. [Escopo e fontes](docs/fundos.md).
+- `GET /painel`: interface **Radar**, com agenda, estado previsto do pregão e carteira ilustrativa; `/` abre essa tela.
 - `GET /demo`: busca por nome, seleção e simulação de venda do MXRF11.
 - `GET /docs`: Swagger; inclui `GET /fundos/busca`, `GET /ativos/{ticker}` e `POST /simulacoes/venda-fii`.
 - `GET /fundos/{cnpj}/historico`: [gráfico de valor patrimonial por cota](docs/historico.md), com data do informe CVM.
@@ -31,6 +32,14 @@ Exemplo: `{"pergunta":"Onde a lei fala de serviços financeiros?"}`.
 A v0.3 combina BM25 e aliases temáticos, sem embeddings. O corpus inicial tem quatro notas verificadas e datadas, com links para Planalto, Fazenda e Receita. Não há modelo externo, credenciais ou dados internos de empregador. A consulta de fundos busca o arquivo público da CVM, sem enviar o CNPJ consultado à CVM. Swagger carrega seus arquivos de interface pela CDN externa padrão. A Vercel detecta FastAPI pela configuração da raiz.
 
 ## Interface
+
+O novo **Radar** usa Tailwind, os componentes shadcn/Radix do projeto e TanStack React Table para filtros, ordenação e seleção. A carteira de exemplo mostra valores sintéticos, não cotações. A aba Catálogo consulta `GET /fundos/catalogo-fiis` de verdade; IDs públicos selecionados entram no simulador de carteira já existente. A simulação e os links antigos em `/demo` continuam válidos.
+
+- `GET /radar/eventos`: curadoria inicial, com um relatório HGLG11 oficial e exemplos marcados como simulados; não é monitor de notícias ao vivo.
+- `GET /radar/pregao`: estimativa da sessão regular baseada no ofício 055/2026 e no calendário de dezembro de 2026 da B3, no fuso de São Paulo. A interface consulta o estado a cada minuto. Fora da janela validada, retorna indisponível. Não detecta prorrogações, suspensões, eventos intradiários ou after-market.
+
+Para empacotar manualmente na Vercel, inclua `painel.html`, `painel_mercado.py`, `radar.svg`, o CSS compilado e `painel.js` (ou `painel.js.gz` gerado com `gzip -n -9 -c painel.js > painel.js.gz`) junto dos arquivos existentes.
+
 
 Na aba **Carteira**, **Casos de uso** abre três carteiras fictícias e editáveis: começar com FIIs, reforçar a carteira ou calcular IBS/CBS de um serviço não financeiro separado. No caso 3, revise o curso fictício e confirme o regime regular antes de clicar em **Simular cenário**. Aportes e tributos aparecem separados; não há cadastro ou armazenamento de dados de clientes.
 

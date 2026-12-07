@@ -1223,3 +1223,17 @@ el("casos-assessoria").querySelectorAll("[data-caso-assessoria]").forEach((butto
     el("carteiraAportesTitulo").focus();
   });
 });
+
+// Aceita apenas um recorte público do painel. Não recebe preço, valor ou identificador de cliente.
+const selecaoPainel = new URLSearchParams(location.search).get("painel");
+if (selecaoPainel !== null && selecaoPainel.length <= 160) {
+  const ident = selecaoPainel.split(",").filter((id) => /^(?:[A-Z]{4}[0-9]{1,2}|[A-Z0-9]{12}[0-9]{2})$/.test(id));
+  if (ident.length) {
+    switchSection("carteira");
+    for (const id of [...new Set(ident)].slice(0, 8)) {
+      addPortfolioAsset(id.length === 14 ? "FII " + id : id, {focus: false});
+    }
+    message("estadoCarteira", "Ativos trazidos do Radar. Informe os valores para simular.");
+    el("carteiraAportesTitulo").focus();
+  }
+}
