@@ -4,7 +4,8 @@
   "scripts": {
     "build:css": "tailwindcss -i ./demo.input.css -o ./demo.css --minify",
     "build:visuals": "esbuild enhancements.jsx --bundle --platform=browser --format=iife --minify --legal-comments=eof --define:process.env.NODE_ENV=\\\"production\\\" --outfile=enhancements.js && node -e \"const fs=require('node:fs'); fs.appendFileSync('enhancements.js', '\\\\n/*!\\\\n' + fs.readFileSync('THIRD_PARTY_NOTICES.md', 'utf8').replaceAll('*/', '* /') + '\\\\n*/\\\\n')\"",
-    "build": "npm run build:css && npm run build:visuals"
+    "build": "npm run build:css && npm run build:visuals && npm run build:painel",
+    "build:painel": "esbuild painel.jsx --bundle --platform=browser --format=iife --minify --legal-comments=eof --define:process.env.NODE_ENV=\\\"production\\\" --outfile=painel.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.1.18",
@@ -14,6 +15,7 @@
   "dependencies": {
     "@radix-ui/react-slot": "1.5.1",
     "@radix-ui/react-tabs": "1.2.2",
+    "@tanstack/react-table": "8.21.3",
     "apexcharts": "3.54.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

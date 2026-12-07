@@ -18,6 +18,8 @@ IR_LEI = "https://www.planalto.gov.br/ccivil_03/leis/l8668.htm#art18"
 PERFIL = {
     "MXRF11": {"ticker": "MXRF11", "cnpj": "97521225000125", "nome": "Maxi Renda FII", "tipo": "FII",
                "fonte_identificacao": RELATORIO_MXRF},
+    "KNCR11": {"ticker": "KNCR11", "cnpj": "16706958000132", "nome": "Kinea Rendimentos Imobiliários", "tipo": "FII",
+               "fonte_identificacao": "https://www.kinea.com.br/wp-content/uploads/2026/12/KNCR_Aviso-aos-Cotistas_11-2026.pdf#page=1"},
     "HGLG11": {"ticker": "HGLG11", "cnpj": "11728688000147", "nome": "Pátria Log FII", "tipo": "FII",
                "fonte_identificacao": INFORME_HGLG},
 }

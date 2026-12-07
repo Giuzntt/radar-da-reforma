@@ -1,6 +1,10 @@
 @import "tailwindcss" source(none);
 @source "./demo.html";
 @source "./demo.js";
+@source "./painel.jsx";
+@source "./painel.html";
+@source "./newsletter.html";
+@source "./newsletter.jsx";
 @source "./search-form.jsx";
 @source "./ui";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -182,4 +186,14 @@ html.dark .apexcharts-legend-text {color:var(--rada-muted)!important}
 @layer components {
   .portfolio-catalogue {@apply grid gap-2 md:grid-cols-2;}
   .portfolio-catalogue-option {@apply flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border border-line bg-card p-3 text-left text-sm hover:border-brand;}
+}
+
+@layer components {
+  .dash-tabs.section-tabs {@apply grid grid-cols-2 gap-1 rounded-lg border border-line bg-tint/55 p-1 sm:grid-cols-5;}
+  .dash-tabs .tab {@apply min-h-10 rounded-md px-2 py-1;}
+  .dash-title {@apply inline-flex items-center gap-2 text-sm font-bold;}
+  .dash-title svg {@apply text-brand;}
+  .dash-th {@apply px-3 py-2 text-left text-[11px] font-bold tracking-wide text-muted uppercase;}
+  .dash-checkbox {@apply m-0 min-h-0 size-4 shrink-0 cursor-pointer accent-brand;}
+  .dash-select {@apply h-9 min-h-0 w-auto max-w-full rounded-md border border-line bg-card px-3 text-sm;}
 }

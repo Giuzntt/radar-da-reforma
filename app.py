@@ -20,6 +20,8 @@ from descoberta import router as descoberta_router
 from projecao import router as projecao_router
 from coleta_publica import router as coleta_router
 from brapi_fii import router as brapi_fii_router
+from painel_mercado import router as painel_router
+from newsletter import router as newsletter_router
 
 app = FastAPI(
     title="Radar da Reforma",
@@ -36,6 +38,8 @@ app.include_router(descoberta_router)
 app.include_router(projecao_router)
 app.include_router(coleta_router)
 app.include_router(brapi_fii_router)
+app.include_router(painel_router)
+app.include_router(newsletter_router)
 CORPUS = tuple(json.loads(line) for line in Path(__file__).with_name("corpus.jsonl").read_text(encoding="utf-8").splitlines() if line.strip())
 class Pergunta(BaseModel):
     pergunta: str = Field(min_length=3, max_length=800)
@@ -70,7 +74,12 @@ def perguntar(entrada: Pergunta):
 
 @app.get("/", include_in_schema=False)
 def inicio():
-    return RedirectResponse("/demo", status_code=307)
+    return RedirectResponse("/painel", status_code=307)
+
+
+@app.get("/painel", response_class=HTMLResponse, include_in_schema=False)
+def painel():
+    return HTMLResponse(Path(__file__).with_name("painel.html").read_text(encoding="utf-8"))
 
 
 @app.get("/demo", response_class=HTMLResponse, include_in_schema=False)
@@ -81,6 +90,11 @@ def demo():
 @app.get("/health")
 def health():
     return {"status":"ok","versao":"0.9.4","fontes":len(CORPUS),"busca":"bm25_com_aliases","modelo_externo":False}
+
+
+@app.get("/assets/radar.svg", include_in_schema=False)
+def radar_icone():
+    return FileResponse(Path(__file__).with_name("radar.svg"), media_type="image/svg+xml")
 
 
 @app.get("/assets/demo.css", include_in_schema=False)
@@ -105,7 +119,16 @@ def como_usar():
 
 @app.get("/assets/enhancements.js", include_in_schema=False)
 def enhancements_js(request: Request):
-    base = Path(__file__).with_name("enhancements.js")
+    return _javascript(request, "enhancements.js")
+
+
+@app.get("/assets/painel.js", include_in_schema=False)
+def painel_js(request: Request):
+    return _javascript(request, "painel.js")
+
+
+def _javascript(request: Request, nome: str):
+    base = Path(__file__).with_name(nome)
     headers = {"Cache-Control":"no-cache","Vary":"Accept-Encoding"}
     compactado = base.with_suffix(".js.gz")
     if compactado.is_file():

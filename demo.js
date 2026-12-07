@@ -338,6 +338,10 @@ async function openProfile(row, statusId = "estadoBusca") {
     text(info, "p", data.reforma.prestador.resumo, "text-sm leading-relaxed text-muted");
     source(sources, "Cadastro na CVM", data.cadastro.fonte);
     source(sources, "LC 214: regras de enquadramento do fundo", data.reforma.fundo.fonte);
+    if (["KNCR11", "MXRF11", "HGLG11"].includes(marketTicker)) {
+      const boletim = text(info, "a", "Newsletter do ativo", "source-link block text-sm");
+      boletim.href = "/newsletter/" + marketTicker;
+    }
     const officialLabel = row.ticker_verificado || String(row.nome || "").replace(/[^\p{L}\p{N} .()&/+\-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 64);
     portfolioCandidate = officialLabel || null;
     el("adicionarCarteira").hidden = !portfolioCandidate;
@@ -1223,3 +1227,17 @@ el("casos-assessoria").querySelectorAll("[data-caso-assessoria]").forEach((butto
     el("carteiraAportesTitulo").focus();
   });
 });
+
+// Aceita apenas um recorte público do painel. Não recebe preço, valor ou identificador de cliente.
+const selecaoPainel = new URLSearchParams(location.search).get("painel");
+if (selecaoPainel !== null && selecaoPainel.length <= 160) {
+  const ident = selecaoPainel.split(",").filter((id) => /^(?:[A-Z]{4}[0-9]{1,2}|[A-Z0-9]{12}[0-9]{2})$/.test(id));
+  if (ident.length) {
+    switchSection("carteira");
+    for (const id of [...new Set(ident)].slice(0, 8)) {
+      addPortfolioAsset(id.length === 14 ? "FII " + id : id, {focus: false});
+    }
+    message("estadoCarteira", "Ativos trazidos do Radar. Informe os valores para simular.");
+    el("carteiraAportesTitulo").focus();
+  }
+}
